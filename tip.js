@@ -1,5 +1,5 @@
-// The tip button for all our sites. Put the PayPal.me link between the quotes. While it is empty, no button shows.
-const TIP_LINK = '';
+// The tip button for all our sites. Empty the link to hide the button.
+const TIP_LINK = 'https://www.paypal.com/paypalme/LanternAndRocket';
 if (/^https:\/\/(www\.)?paypal\.(me|com)\//i.test(TIP_LINK)) {
   const p = document.createElement('p'), a = document.createElement('a');
   a.href = TIP_LINK; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Like the games? Leave a tip';
