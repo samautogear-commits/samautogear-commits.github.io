@@ -1,6 +1,6 @@
-// The tip button and the story button for all our sites. Empty a link to hide its button.
+// The tip button and the donate button for all our sites. Empty a link to hide its button.
 const TIP_LINK = 'https://www.paypal.com/paypalme/LanternAndRocket';
-const STORY_LINK = 'https://www.gofundme.com/f/help-sam-keep-making-games-after-a-stroke';
+const STORY_LINK = 'https://gofund.me/ee93e5d76';
 {
   const p = document.createElement('p');
   p.style.cssText = 'display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:22px 0';
@@ -11,6 +11,6 @@ const STORY_LINK = 'https://www.gofundme.com/f/help-sam-keep-making-games-after-
     p.append(a);
   };
   if (/^https:\/\/(www\.)?paypal\.(me|com)\//i.test(TIP_LINK)) add(TIP_LINK, 'Like the games? Leave a tip', '#ffc439');
-  if (/^https:\/\/www\.gofundme\.com\/f\//i.test(STORY_LINK)) add(STORY_LINK, 'Read Sam\u2019s story on GoFundMe', '#a6e39a');
+  if (/^https:\/\/gofund\.me\//i.test(STORY_LINK)) add(STORY_LINK, 'Donate on GoFundMe', '#a6e39a');
   if (p.children.length) { const f = document.querySelector('footer'); f ? f.before(p) : document.body.append(p); }
 }
