@@ -3,10 +3,10 @@ const TIP_LINK = 'https://www.paypal.com/paypalme/LanternAndRocket';
 const STORY_LINK = 'https://gofund.me/ee93e5d76';
 const GIT = 'https://github.com/samautogear-commits/', ITCH = 'https://lanternrocket.itch.io/';
 const DOORS = [
-  ['Skyfall Frontier', ['Play here', '/skyfall-frontier-web/play.html'], ['Player guide', '/skyfall-guide.html'], ['About the game', '/skyfall-frontier-web/'], ['itch.io', ITCH + 'skyfall-frontier'], ['Playgama', 'https://playgama.ai/play/mkvwbdpy3p4ooc'], ['Film on YouTube', 'https://youtu.be/FLQv60Idq2A']],
-  ['Galactic Overrun', ['Play here', '/space-wars-web/play.html'], ['Player guide', '/space-wars-guide.html'], ['About the game', '/space-wars-web/'], ['Download for Windows', GIT + 'space-wars/releases/download/v1.3.1/GalacticOverrun-1.3.1.zip'], ['itch.io', ITCH + 'galactic-overrun'], ['Playgama', 'https://playgama.ai/play/7zxeiiivk3irp5'], ['Film on YouTube', 'https://youtu.be/QHR6TDM1GVQ']],
+  ['Skyfall Frontier', ['Play here', '/skyfall-frontier-web/play.html'], ['Player guide', '/skyfall-guide.html'], ['About the game', '/skyfall-frontier-web/'], ['itch.io', ITCH + 'skyfall-frontier'], ['Playgama', 'https://playgama.ai/play/mkvwbdpy3p4ooc'], ['Film on YouTube', 'https://youtu.be/FLQv60Idq2A'], ['Short film', 'https://youtube.com/shorts/PKrOs0wTCTA']],
+  ['Galactic Overrun', ['Play here', '/space-wars-web/play.html'], ['Player guide', '/space-wars-guide.html'], ['About the game', '/space-wars-web/'], ['Download for Windows', GIT + 'space-wars/releases/download/v1.3.1/GalacticOverrun-1.3.1.zip'], ['itch.io', ITCH + 'galactic-overrun'], ['Playgama', 'https://playgama.ai/play/7zxeiiivk3irp5'], ['Film on YouTube', 'https://youtu.be/QHR6TDM1GVQ'], ['Short film', 'https://youtube.com/shorts/ycPcIF2e2GE']],
   ['Drakvarn', ['Play here', '/drakvarn-web/play.html'], ['Player guide', '/drakvarn-guide.html'], ['About the game', '/drakvarn-web/'], ['Download for Windows', GIT + 'ashen-realms/releases/download/v0.9.1/Drakvarn-0.9.1.zip'], ['itch.io', ITCH + 'drakvarn'], ['Film on YouTube', 'https://youtu.be/Dqp7m1tPKBI']],
-  ['Lantern & Rocket', ['Front page', '/'], ['YouTube channel', 'https://www.youtube.com/@LanternAndRocket'], ['All games on itch.io', ITCH], ['Websites for small shops', '/small-shop-websites/'], ['About', '/about.html'], ['Privacy', '/privacy.html']],
+  ['Lantern & Rocket', ['Front page', '/'], ['YouTube channel', 'https://www.youtube.com/@LanternAndRocket'], ['All games on itch.io', ITCH], ['Sci-fi sound pack', '/sounds/'], ['Websites for small shops', '/small-shop-websites/'], ['About', '/about.html'], ['Privacy', '/privacy.html']],
 ];
 {
   const el = (tag, text, css) => { const e = document.createElement(tag); e.textContent = text; e.style.cssText = css; return e; };
