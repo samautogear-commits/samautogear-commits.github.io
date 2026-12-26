@@ -6,7 +6,7 @@ const DOORS = [
   ['Skyfall Frontier', ['Play here', '/skyfall-frontier-web/play.html'], ['Player guide', '/skyfall-guide.html'], ['About the game', '/skyfall-frontier-web/'], ['itch.io', ITCH + 'skyfall-frontier'], ['Playgama', 'https://playgama.ai/play/mkvwbdpy3p4ooc'], ['Film on YouTube', 'https://youtu.be/FLQv60Idq2A'], ['Short film', 'https://youtube.com/shorts/PKrOs0wTCTA']],
   ['Galactic Overrun', ['Play here', '/space-wars-web/play.html'], ['Player guide', '/space-wars-guide.html'], ['About the game', '/space-wars-web/'], ['Download for Windows', GIT + 'space-wars/releases/download/v1.3.1/GalacticOverrun-1.3.1.zip'], ['itch.io', ITCH + 'galactic-overrun'], ['Playgama', 'https://playgama.ai/play/7zxeiiivk3irp5'], ['Film on YouTube', 'https://youtu.be/QHR6TDM1GVQ'], ['Short film', 'https://youtube.com/shorts/ycPcIF2e2GE']],
   ['Drakvarn', ['Play here', '/drakvarn-web/play.html'], ['Player guide', '/drakvarn-guide.html'], ['About the game', '/drakvarn-web/'], ['Download for Windows', GIT + 'ashen-realms/releases/download/v0.9.1/Drakvarn-0.9.1.zip'], ['itch.io', ITCH + 'drakvarn'], ['Film on YouTube', 'https://youtu.be/Dqp7m1tPKBI']],
-  ['Lantern & Rocket', ['Front page', '/'], ['YouTube channel', 'https://www.youtube.com/@LanternAndRocket'], ['All games on itch.io', ITCH], ['All packs for game makers', '/game-assets/'], ['Sci-fi sound pack', '/sounds/'], ['Fantasy sound pack', '/fantasy-sounds/'], ['64 surfaces for 3D games', '/surfaces/'], ['32 skies for 3D games', '/skies/'], ['33 moving game effects', '/effects/'], ['88 nature models', '/nature/'], ['85 dungeon models', '/dungeon/'], ['Websites for small shops', '/small-shop-websites/'], ['About', '/about.html'], ['Privacy', '/privacy.html']],
+  ['Lantern & Rocket', ['Front page', '/'], ['YouTube channel', 'https://www.youtube.com/@LanternAndRocket'], ['All games on itch.io', ITCH], ['All packs for game makers', '/game-assets/'], ['Sci-fi sound pack', '/sounds/'], ['Fantasy sound pack', '/fantasy-sounds/'], ['64 surfaces for 3D games', '/surfaces/'], ['32 skies for 3D games', '/skies/'], ['33 moving game effects', '/effects/'], ['88 nature models', '/nature/'], ['80 space models', '/space-models/'], ['85 dungeon models', '/dungeon/'], ['Websites for small shops', '/small-shop-websites/'], ['About', '/about.html'], ['Privacy', '/privacy.html']],
 ];
 {
   const el = (tag, text, css) => { const e = document.createElement(tag); e.textContent = text; e.style.cssText = css; return e; };
@@ -19,7 +19,7 @@ const DOORS = [
   if (/^https:\/\/gofund\.me\//i.test(STORY_LINK)) add(STORY_LINK, 'Give on GoFundMe');
   if (/^https:\/\/(www\.)?paypal\.(me|com)\//i.test(TIP_LINK)) add(TIP_LINK, 'Send a tip with PayPal');
   // Sam's message to the players, on every page about the games
-  if (!/^\/(sounds|fantasy-sounds|surfaces|skies|effects|nature|dungeon|game-assets|small-shop-websites|privacy)/.test(location.pathname) && !document.getElementById('note')) {
+  if (!/^\/(sounds|fantasy-sounds|surfaces|skies|effects|nature|dungeon|game-assets|space-models|small-shop-websites|privacy)/.test(location.pathname) && !document.getElementById('note')) {
     const s = el('section', '', 'max-width:960px;margin:34px auto 10px;padding:26px 18px;text-align:center;border:2px solid #ffc857'), r = el('p', '', 'display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:16px 0');
     s.id = 'note';
     const p = (t) => el('p', t, 'margin:8px auto;max-width:640px');
