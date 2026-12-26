@@ -88,7 +88,7 @@
   };
   const core = () => { const s = new Shape(), [P, F] = ball(2); for (const f of F) s.tri(...f.map((k) => mul(P[k], 0.6)), noise(P[f[0]], 5) > 0.5 ? C.amber : C.hot, 1); return s.done(); };
 
-  // Space Wars: an ice planet with rings, a big ship and two groups of fighters
+  // Galactic Overrun: an ice planet with rings, a big ship and two groups of fighters
   const ice = () => {
     const s = new Shape(), [P, F] = ball(3), a = rgb(0xdcebf0), b = rgb(0x86b3c9), c = rgb(0x3f6f8f);
     for (const f of F) { const h = noise(P[f[0]], 2.6) + noise(P[f[1]], 6) * 0.3; s.tri(...f.map((k) => mul(P[k], 0.98 + noise(P[k], 4) * 0.08)), h > 0.78 ? a : h > 0.55 ? b : c); }
