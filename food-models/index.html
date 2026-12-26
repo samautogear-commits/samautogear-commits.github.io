@@ -7,6 +7,12 @@
 <p><img src="bakery.jpg" alt="Bread, croissants, a pretzel, cakes and cookies" loading="lazy" style="width:100%;height:auto;display:block"></p>
 <p><img src="market.jpg" alt="Crates of fruit and vegetables on a market stall" loading="lazy" style="width:100%;height:auto;display:block"></p>
 <p><img src="overview.jpg" alt="All 145 models and the icons" loading="lazy" style="width:100%;height:auto;display:block"></p>
+<h2>Look at the free models</h2>
+<p>Turn them with your finger or mouse.</p>
+<div id="zoo"><model-viewer id="mv" src="Apple_Red.glb" alt="A low poly 3D model" camera-controls auto-rotate touch-action="pan-y" camera-orbit="40deg 68deg auto" shadow-intensity="1" loading="lazy" style="width:100%;height:min(60vh,440px);background:#cfe4ef;border-radius:12px;display:block"></model-viewer>
+<p id="who" style="display:flex;flex-wrap:wrap;gap:8px"></p></div>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<script>(function(){var L=['Apple_Red','Burger','Crate_Carrots','Donut_Pink','Pizza_Slice'],v=document.getElementById('mv'),w=document.getElementById('who'),a=L[0];function d(){w.textContent='';L.forEach(function(k){var e=document.createElement('button'),on=k==a;e.type='button';e.textContent=k.replace(/_/g,' ');e.setAttribute('aria-pressed',on);e.style.cssText='font:inherit;font-weight:700;padding:10px 18px;border-radius:10px;cursor:pointer;border:2px solid #ffc857;color:'+(on?'#11131e':'inherit')+';background:'+(on?'#ffc857':'transparent');e.onclick=function(){a=k;v.src=k+'.glb';d()};w.appendChild(e)})}d()})()</script>
 <h2>What is in the pack</h2>
 <ul><li>Fruit and vegetables: apples, bananas, grapes, melon, carrots, corn, peppers, pumpkin and more, some of them also cut in half.</li><li>Bread, croissant, pretzel, donuts, cupcakes, pies and cakes.</li><li>Burgers, pizza, taco, hot dog, fries, sushi, ramen, spaghetti, soup, salad, steak and roast chicken.</li><li>Milk, eggs, cheese, butter, honey, jam, oil, salt and flour.</li><li>Coffee, tea, juice, soda, milkshake, ice cream and candy.</li><li>Full crates, a bread basket, plates, bowls, cutlery, a table and a market stall.</li><li>143 icons of the food, 512 x 512, see-through, in two styles: plain, and sticker with a white edge.</li><li>Every model as GLB and as OBJ. All share one small colour picture. About 710 triangles for each model on average.</li></ul>
 <p>The food is as big as real food. In a game that is seen from far away, make it bigger.</p>
