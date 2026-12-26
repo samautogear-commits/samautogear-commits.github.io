@@ -1,20 +1,34 @@
-// The donate part at the bottom of all our sites. Empty a link to hide its button.
+// The donate part and the list of all our places, at the bottom of all our sites. Empty a donate link to hide its button.
 const TIP_LINK = 'https://www.paypal.com/paypalme/LanternAndRocket';
 const STORY_LINK = 'https://gofund.me/ee93e5d76';
+const GIT = 'https://github.com/samautogear-commits/', ITCH = 'https://lanternrocket.itch.io/';
+const DOORS = [
+  ['Skyfall Frontier', ['Play here', '/skyfall-frontier-web/play.html'], ['Player guide', '/skyfall-guide.html'], ['About the game', '/skyfall-frontier-web/'], ['itch.io', ITCH + 'skyfall-frontier'], ['Playgama', 'https://playgama.ai/play/mkvwbdpy3p4ooc'], ['Film on YouTube', 'https://youtu.be/Rdk2hLpOLls']],
+  ['Space Wars', ['Play here', '/space-wars-web/play.html'], ['Player guide', '/space-wars-guide.html'], ['About the game', '/space-wars-web/'], ['Download for Windows', GIT + 'space-wars/releases/download/v1.2.2/SpaceWars-1.2.2.zip'], ['itch.io', ITCH + 'space-wars-helion-reach'], ['Playgama', 'https://playgama.ai/play/7zxeiiivk3irp5'], ['Film on YouTube', 'https://youtu.be/eW90YA9BFnE']],
+  ['Drakvarn', ['Play here', '/drakvarn-web/play.html'], ['Player guide', '/drakvarn-guide.html'], ['About the game', '/drakvarn-web/'], ['Download for Windows', GIT + 'ashen-realms/releases/download/v0.9.0/Drakvarn-0.9.0.zip'], ['itch.io', ITCH + 'drakvarn'], ['Film on YouTube', 'https://youtu.be/Dqp7m1tPKBI']],
+  ['Lantern & Rocket', ['Front page', '/'], ['YouTube channel', 'https://www.youtube.com/@LanternAndRocket'], ['All games on itch.io', ITCH], ['Websites for small shops', '/small-shop-websites/'], ['About', '/about.html'], ['Privacy', '/privacy.html']],
+];
 {
-  const s = document.createElement('section');
-  s.style.cssText = 'max-width:960px;margin:34px auto 10px;padding:26px 18px;text-align:center';
-  const row = document.createElement('p');
-  row.style.cssText = 'display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:16px 0';
-  const line = (tag, text, css) => { const e = document.createElement(tag); e.textContent = text; e.style.cssText = css; return e; };
+  const el = (tag, text, css) => { const e = document.createElement(tag); e.textContent = text; e.style.cssText = css; return e; };
+  const f = document.querySelector('footer'), put = (s) => f ? f.before(s) : document.body.append(s);
+  const row = el('p', '', 'display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:16px 0');
   const add = (href, text) => {
-    const a = line('a', text, 'display:inline-block;background:#ffc857;color:#10231c;font-weight:800;font-size:19px;padding:13px 24px;text-decoration:none');
+    const a = el('a', text, 'display:inline-block;background:#ffc857;color:#10231c;font-weight:800;font-size:19px;padding:13px 24px;text-decoration:none');
     a.href = href; a.target = '_blank'; a.rel = 'noopener'; row.append(a);
   };
   if (/^https:\/\/gofund\.me\//i.test(STORY_LINK)) add(STORY_LINK, 'Give on GoFundMe');
   if (/^https:\/\/(www\.)?paypal\.(me|com)\//i.test(TIP_LINK)) add(TIP_LINK, 'Send a tip with PayPal');
   if (row.children.length && !document.getElementById('help')) {
-    s.append(line('h2', 'Like the games?', 'margin:0 0 6px'), line('p', 'If you donate, it would really help me out.', 'margin:0'), row, line('p', 'No money? Sharing a game with a friend helps a lot too.', 'margin:0;font-size:16px;opacity:.75'));
-    const f = document.querySelector('footer'); f ? f.before(s) : document.body.append(s);
+    const s = el('section', '', 'max-width:960px;margin:34px auto 10px;padding:26px 18px;text-align:center');
+    s.append(el('h2', 'Like the games?', 'margin:0 0 6px'), el('p', 'If you donate, it would really help me out.', 'margin:0'), row, el('p', 'No money? Sharing a game with a friend helps a lot too.', 'margin:0;font-size:16px;opacity:.75'));
+    put(s);
+  }
+  let box = document.getElementById('doors');
+  if (!box) { const s = el('section', '', 'max-width:960px;margin:0 auto;padding:20px 18px'); s.append(el('h2', 'Every way in', 'margin:0 0 10px'), box = el('div', '', '')); put(s); }
+  box.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:26px';
+  for (const [name, ...links] of DOORS) {
+    const d = el('div', '', ''); d.append(el('h3', name, 'margin:0 0 4px;font-size:21px'));
+    for (const [text, href] of links) { const a = el('a', text, 'display:block;padding:5px 0'); a.href = href; if (/^http/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } d.append(a); }
+    box.append(d);
   }
 }
