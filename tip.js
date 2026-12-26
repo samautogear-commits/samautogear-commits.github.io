@@ -18,6 +18,21 @@ const DOORS = [
   };
   if (/^https:\/\/gofund\.me\//i.test(STORY_LINK)) add(STORY_LINK, 'Give on GoFundMe');
   if (/^https:\/\/(www\.)?paypal\.(me|com)\//i.test(TIP_LINK)) add(TIP_LINK, 'Send a tip with PayPal');
+  // Sam's message to the players, on every page about the games
+  if (!/^\/(sounds|fantasy-sounds|small-shop-websites|privacy)/.test(location.pathname) && !document.getElementById('note')) {
+    const s = el('section', '', 'max-width:960px;margin:34px auto 10px;padding:26px 18px;text-align:center;border:2px solid #ffc857'), r = el('p', '', 'display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:16px 0');
+    s.id = 'note';
+    const p = (t) => el('p', t, 'margin:8px auto;max-width:640px');
+    for (const [href, text] of [[TIP_LINK + '/0.99USD', 'Get a game for 99 cents'], ...(/skyfall|drakvarn/.test(location.pathname) ? [[ITCH + (/skyfall/.test(location.pathname) ? 'skyfall-frontier' : 'drakvarn') + '/donate', 'Or $1 on itch.io']] : [])]) {
+      const a = el('a', text, 'display:inline-block;background:#ffc857;color:#10231c;font-weight:800;font-size:19px;padding:13px 24px;text-decoration:none'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; r.append(a);
+    }
+    s.append(el('h2', 'These games are not done yet', 'margin:0 0 6px'),
+      p('We keep working on them, with at least one update about every week until they are done.'),
+      p('Pay 99 cents, and a game is yours forever, with every update. Write the name of the game in the PayPal note and keep your receipt. It is your proof.'), r,
+      p('You can play free in your browser. The Windows downloads are free for now and get the updates too. Later they will cost 99 cents.'),
+      el('p', 'Thank you for playing. I love you all!', 'margin:12px 0 0;font-weight:800;font-size:21px'));
+    put(s);
+  }
   if (row.children.length && !document.getElementById('help')) {
     const s = el('section', '', 'max-width:960px;margin:34px auto 10px;padding:26px 18px;text-align:center');
     s.append(el('h2', 'Like the games?', 'margin:0 0 6px'), el('p', 'If you donate, it would really help me out.', 'margin:0'), row, el('p', 'No money? Sharing a game with a friend helps a lot too.', 'margin:0;font-size:16px;opacity:.75'));
