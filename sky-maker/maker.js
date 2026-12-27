@@ -47,7 +47,7 @@ async function picture(o, mode, w, h, face = 0) { // big pictures are drawn in t
   for (let y = 0; y < h; y += T) { for (let x = 0; x < w; x += T) q.drawImage(paint(o, mode, T, T, [x / w, 1 - (y + T) / h, T / w, T / h], face), x, y); await new Promise((r) => setTimeout(r)); } return c;
 }
 let want = 0; const later = () => { if (!want) want = requestAnimationFrame(() => { want = 0; show(); }); };
-function show() { if (!gl) return; const v = $('view'), q = v.getContext('2d'); q.drawImage(paint(now, 0, v.width, v.height), 0, 0); }
+function show() { if (!gl) return; if ($('lamp')) $('lamp').textContent = now.suns ? 'Sun light in Godot: rotation X ' + -now.sunh + ', Y ' + -now.sunr + '.' : ''; const v = $('view'), q = v.getContext('2d'); q.drawImage(paint(now, 0, v.width, v.height), 0, 0); }
 const keys = [...Object.keys(NUM), ...Object.keys(COL)];
 function link() { try { history.replaceState(null, '', location.pathname + '#' + [now.kind.replace(/ /g, '-'), now.seed, ...keys.map((k) => String(now[k]).replace('#', ''))].join('_')); } catch (e) { /* too many changes in a short time */ } }
 function fill() { for (const k of keys) $('p_' + k).value = now[k]; for (const b of $('kinds').children) b.setAttribute('aria-pressed', b.textContent === now.kind); later(); link(); }
