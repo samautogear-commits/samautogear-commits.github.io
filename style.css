@@ -35,3 +35,6 @@ html{scroll-behavior:smooth;scroll-padding-top:60px}@media(prefers-reduced-motio
 .flat #pine .turn{background-image:url(/pine-needle-heist/1.jpg)}.flat #sandal .turn{background-image:url(/sandal-summit/1.jpg)}.flat #harbor .turn{background-image:url(/little-harbor-light/1.jpg)}.flat #earth .turn{background-image:url(/earth-streets/1.jpg)}.flat #infinity .turn{background-image:url(/infinity/1.jpg)}.flat #veyr .turn{background-image:url(/veyr-atrium/1.jpg)}.flat #dread .turn{background-image:url(/dreadspire/1.jpg)}
 .stop .in>p,.stop h1,.stop h2{text-shadow:0 0 10px #070818,0 0 22px #070818}
 .home{background-color:#0a0c26}
+/* the video sits right under the buttons of its game */
+.stop .in>.film{margin:16px 0 0;border-radius:14px;background:#070818;box-shadow:0 0 0 2px #7f93ff55,0 0 30px #4f6bff55}
+@media(min-width:861px){.stop{padding:84px 0 30px}.home .stop:first-child{padding-top:10px}.stop.last{padding-bottom:9vh}}
