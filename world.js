@@ -307,7 +307,7 @@
   // turn a world by hand: drag on its empty place
   for (const el of document.querySelectorAll('[data-spin]')) {
     let px = null, pt = 0; const k = el.dataset.spin;
-    el.addEventListener('pointerdown', (e) => { px = e.clientX; pt = e.timeStamp; push[k] = 0; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointerdown', (e) => { if (e.target.closest('a,button,input,select,textarea,label,form')) return; px = e.clientX; pt = e.timeStamp; push[k] = 0; el.setPointerCapture(e.pointerId); });
     el.addEventListener('pointermove', (e) => { if (px === null) return; const d = (e.clientX - px) * 0.008; spin[k] = (spin[k] || 0) + d; push[k] = max(-6, min(6, d / max(0.008, (e.timeStamp - pt) / 1000))); px = e.clientX; pt = e.timeStamp; wake(); });
     for (const t of ['pointerup', 'pointercancel']) el.addEventListener(t, () => { px = null; });
   }
