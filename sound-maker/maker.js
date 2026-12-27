@@ -64,7 +64,7 @@ function play() {
   const b = ctx.createBuffer(1, a.length, RATE); b.getChannelData(0).set(a); src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(); return a;
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), label = (k, v) => k === 'wave' ? WAVES[v] : k === 'pitch' ? Math.round(v) + ' Hz' : /rise|hold|fade|when/.test(k) ? v.toFixed(2) + ' s' : String(v);
-function show() { for (const k in P) { $('p_' + k).value = now[k]; $('v_' + k).textContent = label(k, now[k]); } try { history.replaceState(null, '', location.pathname + location.search + '#' + Object.keys(P).map((k) => now[k]).join('_')); } catch (e) { /* too many changes in a short time */ } }
+function show() { for (const k in P) { $('p_' + k).value = now[k]; $('v_' + k).textContent = label(k, now[k]); $("p_" + k).setAttribute("aria-valuetext", label(k, now[k])); } try { history.replaceState(null, '', location.pathname + location.search + '#' + Object.keys(P).map((k) => now[k]).join('_')); } catch (e) { /* too many changes in a short time */ } }
 function set(o, name) {
   now = clean(o); show(); play(); if (!name) return; $('name').value = name.toLowerCase().replace(/[^a-z]+/g, '_');
   last = [{ name, s: { ...now } }, ...last.filter((x) => !same(x.s, now))].slice(0, 12); const l = $('last'); l.textContent = '';
@@ -74,8 +74,8 @@ for (const k in KINDS) { const b = document.createElement('button'); b.type = 'b
 for (const g of ['Tone', 'Length', 'Colour']) {
   const f = document.createElement('fieldset'), t = document.createElement('legend'); t.textContent = g; f.append(t);
   for (const k in P) if (P[k][5] === g) {
-    const r = document.createElement('label'), n = document.createElement('span'), v = document.createElement('output'), i = document.createElement('input'); n.textContent = P[k][0]; v.id = 'v_' + k; i.id = 'p_' + k; i.type = 'range'; [i.min, i.max, i.step] = [P[k][1], P[k][2], P[k][3]];
-    i.oninput = () => { now[k] = Number(i.value); v.textContent = label(k, now[k]); }; i.onchange = () => { now = clean(now); show(); play(); }; r.append(n, v, i); f.append(r);
+    const r = document.createElement('label'), n = document.createElement('span'), v = document.createElement('output'), i = document.createElement('input'); n.textContent = P[k][0]; v.id = 'v_' + k; i.id = 'p_' + k; i.type = 'range'; i.setAttribute("aria-label", P[k][0]); v.setAttribute("aria-hidden", "true"); [i.min, i.max, i.step] = [P[k][1], P[k][2], P[k][3]];
+    i.oninput = () => { now[k] = Number(i.value); v.textContent = label(k, now[k]); i.setAttribute("aria-valuetext", v.textContent); }; i.onchange = () => { now = clean(now); show(); play(); }; r.append(n, v, i); f.append(r);
   }
   $('sliders').append(f);
 }

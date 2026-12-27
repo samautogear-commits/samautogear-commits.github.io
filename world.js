@@ -1,5 +1,16 @@
 // The 3D sky behind our pages: a lantern, a rocket and one small world for each game. All shapes are made here, nothing is downloaded.
 // The page needs <canvas id="world">. Every element with data-view="lantern|skyfall|space|drakvarn|all" is a stop: the camera flies there when it is in the middle of the screen.
+// A button that stops everything that moves by itself: the sky, and the moving 3D models.
+{
+  let on = null; try { on = localStorage.getItem("lr-still"); } catch (e) { /* no storage */ }
+  window.lrStill = on === "1" || (on === null && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const b = document.createElement("button"), models = () => document.querySelectorAll("model-viewer[autoplay], model-viewer[data-moves]");
+  const put = () => { b.textContent = window.lrStill ? "Start moving pictures" : "Stop moving pictures"; for (const m of models()) { m.dataset.moves = "1"; if (window.lrStill) { m.removeAttribute("autoplay"); if (m.pause) m.pause(); } else { m.setAttribute("autoplay", ""); if (m.play) m.play(); } } };
+  b.type = "button"; b.id = "still"; b.style.cssText = "background:#10231c;color:#f3efe2;border:2px solid #7d9a8c;font:600 15px/1.3 inherit;font-family:inherit;padding:7px 12px;cursor:pointer";
+  b.onclick = () => { window.lrStill = !window.lrStill; try { localStorage.setItem("lr-still", window.lrStill ? "1" : "0"); } catch (e) { /* no storage */ } put(); dispatchEvent(new Event("lr-still")); };
+  put(); for (const m of models()) m.addEventListener("load", put);
+  const h = document.querySelector("header"); if (h) h.append(b);
+}
 (() => {
   const cv = document.getElementById('world');
   const gl = cv && cv.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' });
@@ -167,7 +178,7 @@
   const draw = (m, x) => { gl.bindBuffer(gl.ARRAY_BUFFER, m.b); attr(solid, [['P', 3, 0], ['N', 3, 3], ['K', 3, 6], ['G', 1, 9]], 10); gl.uniformMatrix4fv(solid.u.M, false, x); gl.drawArrays(gl.TRIANGLES, 0, m.n); };
 
   const frame = (ms) => {
-    going = false; const dt = min(0.05, (ms - last) / 1000 || 0.016); last = ms; const still = calm.matches; if (!still) now += dt;
+    going = false; const dt = min(0.05, (ms - last) / 1000 || 0.016); last = ms; const still = window.lrStill; if (!still) now += dt;
     const g = goal(), e = cam && !still ? 1 - exp(-dt * 5) : 1; if (!cam) cam = g; cam = { at: mix3(cam.at, g.at, e), from: mix3(cam.from, g.from, e), far: mix(cam.far, g.far, e), side: mix(cam.side, g.side, e), v: g.v };
     const asp = W / Hh, fov = wide ? 0.62 : 0.62 * max(1, 0.95 / asp) , dir = nrm(cam.from), eye = add(cam.at, dir, cam.far), z = dir, x = nrm(cross([0, 1, 0], z)), y = cross(z, x), f = 1 / Math.tan(fov / 2), nr = 0.1, fr = 90;
     const ox = wide ? cam.side * 0.46 : 0, oy = wide ? 0 : cam.side * (Hh > 500 ? 0.42 : 0.04);   // the world stands beside the words, on a phone above them
@@ -205,7 +216,7 @@
     el.addEventListener('pointermove', (e) => { if (px === null) return; const d = (e.clientX - px) * 0.008; spin[k] = (spin[k] || 0) + d; push[k] = max(-6, min(6, d / max(0.008, (e.timeStamp - pt) / 1000))); px = e.clientX; pt = e.timeStamp; wake(); });
     for (const t of ['pointerup', 'pointercancel']) el.addEventListener(t, () => { px = null; });
   }
-  addEventListener('resize', size); addEventListener('load', size); addEventListener('scroll', wake, { passive: true }); document.addEventListener('visibilitychange', () => { last = performance.now(); wake(); }); calm.addEventListener('change', wake);
+  addEventListener('resize', size); addEventListener('load', size); addEventListener('scroll', wake, { passive: true }); document.addEventListener('visibilitychange', () => { last = performance.now(); wake(); }); calm.addEventListener('change', wake); addEventListener("lr-still", () => { last = performance.now(); wake(); });
   if (window.ResizeObserver) new ResizeObserver(size).observe(document.body);
   cv.addEventListener('webglcontextlost', () => { document.documentElement.classList.add('flat'); cv.remove(); });
   size();
