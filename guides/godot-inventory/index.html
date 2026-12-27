@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How to make a drag and drop inventory in Godot 4</title><meta name="description" content="A simple inventory for Godot 4 with slots, piles and drag and drop, in one script. With item icons to try. Tested in Godot 4.8."><link rel="canonical" href="https://samautogear-commits.github.io/guides/godot-inventory/"><meta property="og:title" content="How to make a drag and drop inventory in Godot 4"><meta property="og:description" content="A simple inventory for Godot 4 with slots, piles and drag and drop, in one script. With item icons to try. Tested in Godot 4.8."><meta property="og:image" content="https://samautogear-commits.github.io/guides/godot-inventory/bag.jpg"><meta name="google-adsense-account" content="ca-pub-6605010417006486"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 9 9%22><circle cx=%224.5%22 cy=%224.5%22 r=%224.5%22 fill=%22%23ffc857%22/></svg>"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/sky.css"><style>#world{display:none!important}.sky{min-height:0!important;height:auto!important;padding-top:30px;padding-bottom:16px}.g img{width:100%;height:auto;border-radius:12px;display:block;margin:18px 0}.g pre{background:#0a1512;border-radius:12px;padding:18px;overflow-x:auto;font:15px/1.5 Consolas,monospace;tab-size:4}.g code{font-family:Consolas,monospace}.g li{margin:7px 0}.g .cp{font:inherit;font-weight:700;padding:9px 15px;border-radius:10px;cursor:pointer;border:2px solid #ffc857;background:transparent;color:inherit}</style></head><body><header><a href="/">Lantern &amp; Rocket</a><a href="/#skyfall">Skyfall Frontier</a><a href="/#space">Galactic Overrun</a><a href="/#drakvarn">Drakvarn</a><a href="/#films">Films</a><a href="/#everywhere">All links</a><a href="/get-a-game/">Get a game</a></header><div class="sky" data-view="space" data-spin="space"><canvas id="world" aria-hidden="true"></canvas><div class="words"><h1>How to make a drag and drop inventory in Godot 4</h1>
+<p>A bag with slots, items that pile up, and drag and drop with the mouse. One script builds all of it.</p></div></div><main class="read"><div class="g">
+<img src="bag.jpg" width="1120" height="630" alt="An inventory with item icons and numbers in Godot">
+<h2>1. Get some icons</h2><p>Take a few from our <a href="https://github.com/samautogear-commits/free-game-assets/tree/main/game-icons">sample icons</a>, for example the sword, the potion and the chest. Put the PNG files into your project folder.</p>
+<h2>2. Add the script</h2><p>Put this on a Control node. In the Inspector, open <b>Icons</b> and drag your PNG files in. Then start the game.</p>
+<pre>extends Control
+
+@export var icons: Array[Texture2D]
+@export var columns := 6
+@export var rows := 4
+@export var slot_size := 96
+
+var slots: Array[Slot] = []
+
+
+func _ready() -&gt; void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var middle := CenterContainer.new()
+	add_child(middle)
+	middle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var grid := GridContainer.new()
+	grid.columns = columns
+	middle.add_child(grid)
+	for i in columns * rows:
+		var slot := Slot.new()
+		slot.custom_minimum_size = Vector2(slot_size, slot_size)
+		grid.add_child(slot)
+		slots.append(slot)
+	# Something to play with. Your game calls add_item() itself.
+	for icon in icons:
+		add_item(icon, 3)
+
+
+# Adds to a pile of the same item, or uses the first empty slot.
+# Returns false when the bag is full.
+func add_item(icon: Texture2D, amount := 1) -&gt; bool:
+	for slot in slots:
+		if slot.amount &gt; 0 and slot.icon == icon:
+			slot.fill(icon, slot.amount + amount)
+			return true
+	for slot in slots:
+		if slot.amount == 0:
+			slot.fill(icon, amount)
+			return true
+	return false
+
+
+class Slot extends Panel:
+	var icon: Texture2D
+	var amount := 0
+	var picture := TextureRect.new()
+	var number := Label.new()
+
+	func _ready() -&gt; void:
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(picture)
+		picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		number.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		number.add_theme_constant_override("outline_size", 8)
+		number.add_theme_color_override("font_outline_color", Color.BLACK)
+		add_child(number)
+		number.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
+
+	func fill(new_icon: Texture2D, new_amount: int) -&gt; void:
+		icon = new_icon if new_amount &gt; 0 else null
+		amount = new_amount
+		picture.texture = icon
+		number.text = str(amount) if amount &gt; 1 else ""
+
+	# Godot calls this when the player starts to drag.
+	func _get_drag_data(_at: Vector2) -&gt; Variant:
+		if amount == 0:
+			return null
+		var ghost := TextureRect.new()
+		ghost.texture = icon
+		ghost.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ghost.size = size
+		ghost.position = -size / 2.0
+		var holder := Control.new()
+		holder.add_child(ghost)
+		set_drag_preview(holder)
+		return self
+
+	func _can_drop_data(_at: Vector2, data: Variant) -&gt; bool:
+		return data is Slot and data != self
+
+	# Same item: make one pile. Anything else: the two slots swap.
+	func _drop_data(_at: Vector2, data: Variant) -&gt; void:
+		var from: Slot = data
+		if from.icon == icon:
+			fill(icon, amount + from.amount)
+			from.fill(null, 0)
+		else:
+			var old_icon := icon
+			var old_amount := amount
+			fill(from.icon, from.amount)
+			from.fill(old_icon, old_amount)</pre>
+<h2>How it works</h2><ul><li>Godot has drag and drop built in. It calls <code>_get_drag_data</code> when a drag starts, <code>_can_drop_data</code> while the mouse is over a slot, and <code>_drop_data</code> when you let go.</li><li>The slot itself is what gets dragged, so the new slot knows where the item came from.</li><li>The picture ignores the mouse. Without that line it would catch the click, and the slot would never hear of it.</li></ul>
+<h2>Use it in your game</h2><p>Call <code>add_item(icon)</code> when the player picks something up. It returns <code>false</code> when the bag is full, so you can leave the item on the ground.</p>
+<h2>Good to know</h2><ul><li>Two items count as the same when they have the same icon. In a bigger game, use your own item resource with a name, an icon and a price.</li><li>Piles have no limit here. To add one, check the amount in <code>add_item</code> and in <code>_drop_data</code>.</li><li>The bag is empty again after a restart. Save the icon paths and amounts in a file to keep it.</li></ul>
+<h2>More icons</h2><p>Our <a href="/game-icons/">icon pack</a> has 384 icons in the same style: weapons, potions, food, furniture, nature and space.</p>
+<h2>More for your game</h2><p><a href="https://lanternrocket.itch.io/64-game-surfaces">Game Maker Tools</a>: the sky maker, texture maker and sound maker with big sizes, for use without internet, together with 64 finished surfaces. $1 for everything. See also our <a href="/game-assets/">other packs</a>.</p><p><a href="/guides/">All guides</a></p><p>These guides were written with the help of AI. The code was run in Godot 4.8 before we put it here.</p><script>for(const p of document.querySelectorAll(".g pre")){const b=document.createElement("button");b.className="cp";b.textContent="Copy the script";b.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);b.textContent="Copied"}catch(e){getSelection().selectAllChildren(p);b.textContent="Selected. Press Ctrl+C"}};p.before(b)}</script></div></main><footer>Free games made with the help of AI. <a href="/about.html">About</a> · <a href="/privacy.html">Privacy</a></footer><script src="/ads.js"></script><script src="/tip.js?2"></script><script src="/world.js"></script></body></html>
