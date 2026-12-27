@@ -13,7 +13,7 @@ const DOORS = [
   const f = document.querySelector('footer'), put = (s) => f ? f.before(s) : document.body.append(s);
   const row = el('p', '', 'display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:16px 0');
   const add = (href, text) => {
-    const a = el('a', text, 'display:inline-block;background:#ffc857;color:#10231c;font-weight:800;font-size:19px;padding:13px 24px;text-decoration:none');
+    const a = el('a', text, 'display:inline-block;background:#ffc857;color:#0d1030;font-weight:800;font-size:19px;padding:13px 24px;text-decoration:none');
     a.href = href; a.target = '_blank'; a.rel = 'noopener'; row.append(a);
   };
   if (/^https:\/\/(www\.)?paypal\.(me|com)\//i.test(TIP_LINK)) add(TIP_LINK, 'Send a tip with PayPal');
@@ -23,7 +23,7 @@ const DOORS = [
     s.id = 'note';
     const p = (t) => el('p', t, 'margin:8px auto;max-width:640px');
     {
-      const a = el('a', 'Get a game for $1', 'display:inline-block;background:#ffc857;color:#10231c;font-weight:800;font-size:24px;padding:18px 34px;border-radius:12px;text-decoration:none'); a.href = '/get-a-game/'; r.append(a);
+      const a = el('a', 'Get a game for $1', 'display:inline-block;background:#ffc857;color:#0d1030;font-weight:800;font-size:24px;padding:18px 34px;border-radius:12px;text-decoration:none'); a.href = '/get-a-game/'; r.append(a);
     }
     s.append(el('h2', 'These games are not done yet', 'margin:0 0 6px'),
       p('We keep working on them, and we plan an update about every week until they are done.'),
