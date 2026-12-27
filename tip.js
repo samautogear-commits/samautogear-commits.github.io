@@ -18,7 +18,7 @@ const DOORS = [
   if (/^https:\/\/(www\.)?paypal\.(me|com)\//i.test(TIP_LINK)) add(TIP_LINK, 'Send a tip with PayPal');
   // Sam's message to the players, on every page about the games
   if (!/^\/(sounds|sound-maker|texture-maker|sky-maker|guides|fantasy-sounds|surfaces|skies|effects|nature|dungeon|game-assets|space-models|town-models|home-models|game-icons|game-menus|food-models|animated-animals|animated-people|small-shop-websites|privacy|get-a-game)/.test(location.pathname) && !document.getElementById('note')) {
-    const s = el('section', '', 'max-width:960px;margin:34px auto 10px;padding:26px 18px;text-align:center;border:2px solid #ffc857'), r = el('p', '', 'display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:16px 0');
+    const s = el('section', '', 'position:relative;z-index:1;background:#12241f;color:#f4eedd;border-radius:16px;max-width:960px;margin:34px auto 10px;padding:26px 18px;text-align:center;border:2px solid #ffc857'), r = el('p', '', 'display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:16px 0');
     s.id = 'note';
     const p = (t) => el('p', t, 'margin:8px auto;max-width:640px');
     {
@@ -32,12 +32,12 @@ const DOORS = [
     put(s);
   }
   if (row.children.length && !document.getElementById('help')) {
-    const s = el('section', '', 'max-width:960px;margin:34px auto 10px;padding:26px 18px;text-align:center');
+    const s = el('section', '', 'position:relative;z-index:1;max-width:960px;margin:34px auto 10px;padding:26px 18px;text-align:center');
     s.append(el('h2', 'Like the games?', 'margin:0 0 6px'), row, el('p', 'No money? Sharing a game with a friend helps a lot too.', 'margin:0;font-size:16px;opacity:.75'));
     put(s);
   }
   let box = document.getElementById('doors');
-  if (!box) { const s = el('section', '', 'max-width:960px;margin:0 auto;padding:20px 18px'); s.append(el('h2', 'Every way in', 'margin:0 0 10px'), box = el('div', '', '')); put(s); }
+  if (!box) { const s = el('section', '', 'position:relative;z-index:1;max-width:960px;margin:0 auto;padding:20px 18px'); s.append(el('h2', 'Every way in', 'margin:0 0 10px'), box = el('div', '', '')); put(s); }
   box.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:26px';
   for (const [name, ...links] of DOORS) {
     const d = el('div', '', ''); d.append(el('h3', name, 'margin:0 0 4px;font-size:21px'));
