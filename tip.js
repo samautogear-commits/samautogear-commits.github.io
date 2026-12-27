@@ -5,7 +5,7 @@ const DOORS = [
   ['Skyfall Frontier', ['Play here', '/skyfall-frontier-web/play.html'], ['Player guide', '/skyfall-guide.html'], ['About the game', '/skyfall-frontier-web/'], ['itch.io', ITCH + 'skyfall-frontier'], ['Playgama', 'https://playgama.ai/play/mkvwbdpy3p4ooc'], ['Film on YouTube', 'https://youtu.be/FLQv60Idq2A'], ['Short film', 'https://youtube.com/shorts/PKrOs0wTCTA']],
   ['Galactic Overrun', ['Play here', '/space-wars-web/play.html'], ['Player guide', '/space-wars-guide.html'], ['About the game', '/space-wars-web/'], ['Download for Windows', GIT + 'space-wars/releases/download/v1.3.1/GalacticOverrun-1.3.1.zip'], ['itch.io', ITCH + 'galactic-overrun'], ['Playgama', 'https://playgama.ai/play/7zxeiiivk3irp5'], ['Film on YouTube', 'https://youtu.be/QHR6TDM1GVQ'], ['Short film', 'https://youtube.com/shorts/ycPcIF2e2GE']],
   ['Drakvarn', ['Play here', '/drakvarn-web/play.html'], ['Player guide', '/drakvarn-guide.html'], ['About the game', '/drakvarn-web/'], ['Download for Windows', GIT + 'ashen-realms/releases/download/v0.9.1/Drakvarn-0.9.1.zip'], ['itch.io', ITCH + 'drakvarn'], ['Film on YouTube', 'https://youtu.be/Dqp7m1tPKBI']],
-  ['Lantern & Rocket', ['Front page', '/'], ['Get a game for $1', '/get-a-game/'], ['T-shirts', '/shirts/'], ['Hats', '/hats/'], ['Socks', '/socks/'], ['Shoes', '/shoes/'], ['YouTube channel', 'https://www.youtube.com/@LanternAndRocket'], ['All games on itch.io', ITCH], ['All packs for game makers', '/game-assets/'], ['Sound maker', '/sound-maker/'], ['Texture maker', '/texture-maker/'], ['Sky maker', '/sky-maker/'], ['Godot 4 guides', '/guides/'], ['Sci-fi sound pack', '/sounds/'], ['Fantasy sound pack', '/fantasy-sounds/'], ['64 surfaces for 3D games', '/surfaces/'], ['32 skies for 3D games', '/skies/'], ['33 moving game effects', '/effects/'], ['88 nature models', '/nature/'], ['45 animated people', '/animated-people/'], ['64 animated animals', '/animated-animals/'], ['145 food models', '/food-models/'], ['494 menu pieces', '/game-menus/'], ['384 game icons', '/game-icons/'], ['108 home models', '/home-models/'], ['76 town models', '/town-models/'], ['80 space models', '/space-models/'], ['85 dungeon models', '/dungeon/'], ['Websites for small shops', '/small-shop-websites/'], ['About', '/about.html'], ['Privacy', '/privacy.html']],
+  ['Lantern & Rocket', ['Front page', '/'], ['Get a game for $1', '/get-a-game/'], ['T-shirts', '/shirts/'], ['Hats', '/hats/'], ['Socks', '/socks/'], ['Shoes', '/shoes/'], ['YouTube channel', 'https://www.youtube.com/@LanternAndRocket'], ['All games on itch.io', ITCH], ['All packs for game makers', '/game-assets/'], ['Sound maker', '/sound-maker/'], ['Texture maker', '/texture-maker/'], ['Sky maker', '/sky-maker/'], ['Godot 4 guides', '/guides/'], ['Sci-fi sound pack', '/sounds/'], ['Fantasy sound pack', '/fantasy-sounds/'], ['64 surfaces for 3D games', '/surfaces/'], ['32 skies for 3D games', '/skies/'], ['33 moving game effects', '/effects/'], ['88 nature models', '/nature/'], ['45 animated people', '/animated-people/'], ['64 animated animals', '/animated-animals/'], ['145 food models', '/food-models/'], ['494 menu pieces', '/game-menus/'], ['384 game icons', '/game-icons/'], ['108 home models', '/home-models/'], ['76 town models', '/town-models/'], ['80 space models', '/space-models/'], ['85 dungeon models', '/dungeon/'], ['Websites for small shops', '/small-shop-websites/'], ['About', '/about.html'], ['Privacy', '/privacy.html'], ['Terms', '/terms.html'], ['Licenses', '/licenses/']],
 ];
 {
   const el = (tag, text, css) => { const e = document.createElement(tag); e.textContent = text; e.style.cssText = css; return e; };
@@ -16,8 +16,8 @@ const DOORS = [
     a.href = href; a.target = '_blank'; a.rel = 'noopener'; row.append(a);
   };
   if (/^https:\/\/(www\.)?paypal\.(me|com)\//i.test(TIP_LINK)) add(TIP_LINK, 'Send a tip with PayPal');
-  // Sam's message to the players, on every page about the games
-  if (!/^\/(sounds|sound-maker|texture-maker|sky-maker|guides|fantasy-sounds|surfaces|skies|effects|nature|dungeon|game-assets|space-models|town-models|home-models|game-icons|game-menus|food-models|animated-animals|animated-people|small-shop-websites|privacy|get-a-game|shirts|hats|socks|shoes)/.test(location.pathname) && !document.getElementById('note')) {
+  // The message to the players, on every page about the games
+  if (!/^\/(sounds|sound-maker|texture-maker|sky-maker|guides|fantasy-sounds|surfaces|skies|effects|nature|dungeon|game-assets|space-models|town-models|home-models|game-icons|game-menus|food-models|animated-animals|animated-people|small-shop-websites|privacy|terms|licenses|get-a-game|shirts|hats|socks|shoes)/.test(location.pathname) && !document.getElementById('note')) {
     const s = el('section', '', 'position:relative;z-index:1;background:#12241f;color:#f4eedd;border-radius:16px;max-width:960px;margin:34px auto 10px;padding:26px 18px;text-align:center;border:2px solid #ffc857'), r = el('p', '', 'display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:16px 0');
     s.id = 'note';
     const p = (t) => el('p', t, 'margin:8px auto;max-width:640px');
@@ -25,7 +25,7 @@ const DOORS = [
       const a = el('a', 'Get a game for $1', 'display:inline-block;background:#ffc857;color:#10231c;font-weight:800;font-size:24px;padding:18px 34px;border-radius:12px;text-decoration:none'); a.href = '/get-a-game/'; r.append(a);
     }
     s.append(el('h2', 'These games are not done yet', 'margin:0 0 6px'),
-      p('We keep working on them, with at least one update about every week until they are done.'),
+      p('We keep working on them, and we plan an update about every week until they are done.'),
       p('Pay $1 once, and a game is yours forever, with every update.'), r,
       p('You can play free in your browser. The Windows downloads are free for now and get the updates too. Later they will cost $1.'),
       el('p', 'Thank you for playing. I love you all!', 'margin:12px 0 0;font-weight:800;font-size:21px'));
@@ -33,7 +33,7 @@ const DOORS = [
   }
   if (row.children.length && !document.getElementById('help')) {
     const s = el('section', '', 'position:relative;z-index:1;max-width:960px;margin:34px auto 10px;padding:26px 18px;text-align:center');
-    s.append(el('h2', 'Like the games?', 'margin:0 0 6px'), row, el('p', 'No money? Sharing a game with a friend helps a lot too.', 'margin:0;font-size:16px;opacity:.75'));
+    s.append(el('h2', 'Like the games?', 'margin:0 0 6px'), row, el('p', 'A tip is a gift: you get nothing for it, and we are not a charity. No money? Sharing a game with a friend helps a lot too.', 'margin:0;font-size:16px;opacity:.75'));
     put(s);
   }
   let box = document.getElementById('doors');
