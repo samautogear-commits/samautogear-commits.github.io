@@ -34,3 +34,4 @@ html{scroll-behavior:smooth;scroll-padding-top:60px}@media(prefers-reduced-motio
 @media(max-width:480px){.all .sign{font-size:16px}.all .face{padding:9px 8px}}
 .flat #pine .turn{background-image:url(/pine-needle-heist/1.jpg)}.flat #sandal .turn{background-image:url(/sandal-summit/1.jpg)}.flat #harbor .turn{background-image:url(/little-harbor-light/1.jpg)}.flat #earth .turn{background-image:url(/earth-streets/1.jpg)}.flat #infinity .turn{background-image:url(/infinity/1.jpg)}.flat #veyr .turn{background-image:url(/veyr-atrium/1.jpg)}.flat #dread .turn{background-image:url(/dreadspire/1.jpg)}
 .stop .in>p,.stop h1,.stop h2{text-shadow:0 0 10px #070818,0 0 22px #070818}
+.home{background-color:#0a0c26}
