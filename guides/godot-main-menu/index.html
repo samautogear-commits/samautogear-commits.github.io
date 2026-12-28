@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How to make a main menu and a pause menu in Godot 4</title><meta name="description" content="A main menu for Godot 4 with Play, Options, Quit and a volume slider that is saved. The same script is a pause menu. With buttons to try. Tested in Godot 4.8."><link rel="canonical" href="https://samautogear-commits.github.io/guides/godot-main-menu/"><meta property="og:title" content="How to make a main menu and a pause menu in Godot 4"><meta property="og:description" content="A main menu for Godot 4 with Play, Options, Quit and a volume slider that is saved. The same script is a pause menu. With buttons to try. Tested in Godot 4.8."><meta property="og:image" content="https://samautogear-commits.github.io/guides/godot-main-menu/menu.jpg"><meta name="google-adsense-account" content="ca-pub-6605010417006486"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 9 9%22><circle cx=%224.5%22 cy=%224.5%22 r=%224.5%22 fill=%22%23ffc857%22/></svg>"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/sky.css"><style>#world{display:none!important}.sky{min-height:0!important;height:auto!important;padding-top:30px;padding-bottom:16px}.g img{width:100%;height:auto;border-radius:12px;display:block;margin:18px 0}.g pre{background:#0a1512;border-radius:12px;padding:18px;overflow-x:auto;font:15px/1.5 Consolas,monospace;tab-size:4}.g code{font-family:Consolas,monospace}.g li{margin:7px 0}.g .cp{font:inherit;font-weight:700;padding:9px 15px;border-radius:10px;cursor:pointer;border:2px solid #ffc857;background:transparent;color:inherit}</style><style id="a11y">.skip{position:absolute;left:-9999px;top:0;z-index:99999;background:#fff;color:#000;padding:12px 18px;font:700 18px/1.3 sans-serif}.skip:focus{left:8px;top:8px}:focus-visible{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 7px #000!important}#main:focus{outline:0!important;box-shadow:none!important}.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}footer a{display:inline-block;padding:4px 2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body><a class="skip" href="#main">Skip to the main part</a><header><a href="/">Lantern &amp; Rocket</a><a href="/#skyfall">Skyfall Frontier</a><a href="/#space">Galactic Overrun</a><a href="/#drakvarn">Drakvarn</a><a href="/#films">Films</a><a href="/#everywhere">All links</a><a href="/download/">Downloads</a><a href="/get-a-game/">Get a game</a></header><div class="sky" data-view="space" data-spin="space"><canvas id="world" aria-hidden="true"></canvas><div class="words"><h1>How to make a main menu and a pause menu in Godot 4</h1>
+<p>Play, Options and Quit, with a volume slider that the game remembers. One script builds all of it, and the same script is also your pause menu.</p></div></div><main class="read"><span id="main" tabindex="-1"></span><div class="g">
+<img src="menu.jpg" width="1120" height="630" alt="A main menu with the buttons Play, Options and Quit in front of a forest, made in Godot">
+<h2>1. Get some buttons</h2><p>Take the blue buttons and the panel from our <a href="https://github.com/samautogear-commits/free-game-assets/tree/main/game-menus/candy">sample pieces</a>: <code>blue_normal.png</code>, <code>blue_hover.png</code>, <code>blue_pressed.png</code> and <code>panel.png</code>. Put them into your project folder. The menu also works without pictures, it only looks plain then.</p>
+<h2>2. The main menu</h2><p>Make a new scene with a Control node and put this script on it. In the Inspector, type your title, pick the scene of your game, and open <b>Pictures</b> to drag the PNG files in. Then make this scene the main scene in the project settings.</p>
+<pre>extends Control
+# A main menu with options. The same script is also a pause menu: tick Is Pause Menu.
+
+@export var title := "My Game"
+@export_file("*.tscn") var game_scene := ""
+@export var is_pause_menu := false
+@export_group("Pictures")
+@export var button_normal: Texture2D
+@export var button_hover: Texture2D
+@export var button_pressed: Texture2D
+@export var panel_picture: Texture2D
+
+const SAVE := "user://options.cfg"
+
+var main_page: VBoxContainer
+var options_page: VBoxContainer
+var volume := HSlider.new()
+
+
+func _ready() -&gt; void:
+	process_mode = Node.PROCESS_MODE_ALWAYS  # works while the game is paused
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if is_pause_menu:
+		var shade := ColorRect.new()
+		shade.color = Color(0, 0, 0, 0.5)
+		add_child(shade)
+		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var middle := CenterContainer.new()
+	add_child(middle)
+	middle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var panel := PanelContainer.new()
+	if panel_picture:
+		panel.add_theme_stylebox_override("panel", picture_box(panel_picture, 64, 56))
+	middle.add_child(panel)
+
+	main_page = new_page(panel, title)
+	add_button(main_page, "Go on" if is_pause_menu else "Play", play)
+	add_button(main_page, "Options", show_page.bind(true))
+	if not OS.has_feature("web"):  # a web page cannot close itself
+		add_button(main_page, "Quit", get_tree().quit)
+
+	options_page = new_page(panel, "Options")
+	options_page.add_child(new_label("Volume", 26))
+	volume.max_value = 1.0
+	volume.step = 0.05
+	volume.custom_minimum_size = Vector2(340, 40)
+	volume.add_theme_stylebox_override("slider", bar(Color(0.1, 0.14, 0.3)))
+	volume.add_theme_stylebox_override("grabber_area", bar(Color(0.2, 0.6, 1.0)))
+	volume.add_theme_stylebox_override("grabber_area_highlight", bar(Color(0.4, 0.75, 1.0)))
+	volume.value_changed.connect(set_volume)
+	options_page.add_child(volume)
+	add_button(options_page, "Back", show_page.bind(false))
+
+	load_options()
+	show_page(false)
+	visible = not is_pause_menu
+
+
+func _unhandled_input(event: InputEvent) -&gt; void:
+	if not event.is_action_pressed("ui_cancel"):  # the Esc key
+		return
+	if visible and options_page.visible:
+		show_page(false)
+	elif is_pause_menu:
+		pause(not visible)
+
+
+func play() -&gt; void:
+	if is_pause_menu:
+		pause(false)
+	elif game_scene != "":
+		get_tree().change_scene_to_file(game_scene)
+
+
+func pause(on: bool) -&gt; void:
+	get_tree().paused = on
+	visible = on
+	if on:
+		show_page(false)
+
+
+func show_page(options: bool) -&gt; void:
+	main_page.visible = not options
+	options_page.visible = options
+	# Pick the first button, so arrow keys and gamepads work at once.
+	var page := options_page if options else main_page
+	for child in page.get_children():
+		if child is Button and is_visible_in_tree():
+			child.grab_focus()
+			break
+
+
+func set_volume(value: float) -&gt; void:
+	AudioServer.set_bus_volume_db(0, linear_to_db(value))
+	var file := ConfigFile.new()
+	file.set_value("sound", "volume", value)
+	file.save(SAVE)
+
+
+func load_options() -&gt; void:
+	var file := ConfigFile.new()
+	file.load(SAVE)  # a missing file is fine, then the volume is 1
+	volume.set_value_no_signal(file.get_value("sound", "volume", 1.0))
+	AudioServer.set_bus_volume_db(0, linear_to_db(volume.value))
+
+
+func new_page(parent: Control, words: String) -&gt; VBoxContainer:
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 22)
+	parent.add_child(page)
+	page.add_child(new_label(words, 48))
+	return page
+
+
+func new_label(words: String, size_of_text: int) -&gt; Label:
+	var label := Label.new()
+	label.text = words
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", size_of_text)
+	label.add_theme_constant_override("outline_size", 10)
+	label.add_theme_color_override("font_outline_color", Color(0.05, 0.1, 0.2))
+	return label
+
+
+func add_button(page: VBoxContainer, words: String, action: Callable) -&gt; void:
+	var button := Button.new()
+	button.text = words
+	button.custom_minimum_size = Vector2(340, 92)
+	button.add_theme_font_size_override("font_size", 32)
+	button.add_theme_color_override("font_color", Color.WHITE)
+	button.add_theme_constant_override("outline_size", 8)
+	button.add_theme_color_override("font_outline_color", Color(0.05, 0.1, 0.2))
+	if button_normal:
+		button.add_theme_stylebox_override("normal", picture_box(button_normal, 48, 0))
+		button.add_theme_stylebox_override("hover", picture_box(button_hover, 48, 0))
+		button.add_theme_stylebox_override("pressed", picture_box(button_pressed, 48, 0))
+		# The frame around the picked button, for keyboard and gamepad.
+		var frame := StyleBoxFlat.new()
+		frame.draw_center = false
+		frame.set_border_width_all(4)
+		frame.set_corner_radius_all(30)
+		button.add_theme_stylebox_override("focus", frame)
+	button.pressed.connect(action)
+	page.add_child(button)
+
+
+func bar(color: Color) -&gt; StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = color
+	box.set_corner_radius_all(9)
+	box.content_margin_top = 9
+	box.content_margin_bottom = 9
+	return box
+
+
+# The corners keep their shape, only the middle gets wider (9-slice).
+func picture_box(picture: Texture2D, corner: float, inside: float) -&gt; StyleBoxTexture:
+	var box := StyleBoxTexture.new()
+	box.texture = picture
+	box.set_texture_margin_all(corner)
+	box.set_content_margin_all(inside)
+	box.set_expand_margin_all(16)  # room for the shadow
+	return box</pre>
+<h2>3. The pause menu</h2><p>In the scene of your game, add a CanvasLayer, and a Control node inside it. Put the same script on the Control node and tick <b>Is Pause Menu</b>. Now Esc stops the game and shows the menu, and Esc again goes on.</p>
+<h2>How it works</h2><ul><li>A paused game stops all nodes. The menu has <code>PROCESS_MODE_ALWAYS</code>, so its buttons still work.</li><li>The buttons can have any width, because only the middle of the picture is stretched. This is called 9-slice, and <code>StyleBoxTexture</code> does it.</li><li>The first button is picked with <code>grab_focus()</code>. Without that line, arrow keys and gamepads do nothing.</li><li>Our ears do not hear loudness in even steps. <code>linear_to_db</code> turns the slider value into the decibels that Godot wants.</li></ul>
+<h2>Good to know</h2><ul><li>The volume is kept in <code>user://options.cfg</code>. More options can go into the same file.</li><li>The Quit button is left out in browser games, because a web page cannot close itself.</li><li>If your game catches the mouse, let it go in <code>pause()</code> with <code>Input.mouse_mode = Input.MOUSE_MODE_VISIBLE</code>, and catch it again when the game goes on.</li></ul>
+<h2>More buttons</h2><p>Our <a href="/game-menus/">menu pack</a> has 494 pieces in four styles: buttons, panels, bars, switches, slots and symbols.</p>
+<h2>More for your game</h2><p><a href="https://lanternrocket.itch.io/64-game-surfaces">Game Maker Tools</a>: the sky maker, texture maker and sound maker with big sizes, for use without internet, together with 64 finished surfaces. $1 for everything. See also our <a href="/game-assets/">other packs</a>.</p><p><a href="/guides/">All guides</a> · <a href="https://github.com/samautogear-commits/godot-4-examples">All examples as one free Godot project</a></p><p>These guides were written with the help of AI. The code was run in Godot 4.8 before we put it here.</p><script>for(const p of document.querySelectorAll(".g pre")){const b=document.createElement("button");b.className="cp";b.textContent="Copy the script";b.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);b.textContent="Copied"}catch(e){getSelection().selectAllChildren(p);b.textContent="Selected. Press Ctrl+C"}};p.before(b)}</script></div></main><footer>Free games made with the help of AI. <a href="/about.html">About</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/licenses/">Licenses</a> · <a href="/accessibility/">Accessibility</a></footer><script src="/ads.js"></script><script src="/tip.js?7"></script><script src="/world.js?8"></script></body></html>
