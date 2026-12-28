@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How to make a health bar in Godot 4, on screen and above enemies</title><meta name="description" content="One script for a health bar in Godot 4 that turns from green to red, with a white part that shows the last hit. Works on the screen and above 3D enemies. Tested in Godot 4.8."><link rel="canonical" href="https://samautogear-commits.github.io/guides/godot-health-bar/"><meta property="og:title" content="How to make a health bar in Godot 4, on screen and above enemies"><meta property="og:description" content="One script for a health bar in Godot 4 that turns from green to red, with a white part that shows the last hit. Works on the screen and above 3D enemies. Tested in Godot 4.8."><meta property="og:image" content="https://samautogear-commits.github.io/guides/godot-health-bar/health.jpg"><meta name="google-adsense-account" content="ca-pub-6605010417006486"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 9 9%22><circle cx=%224.5%22 cy=%224.5%22 r=%224.5%22 fill=%22%23ffc857%22/></svg>"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/sky.css"><style>#world{display:none!important}.sky{min-height:0!important;height:auto!important;padding-top:30px;padding-bottom:16px}.g img{width:100%;height:auto;border-radius:12px;display:block;margin:18px 0}.g pre{background:#0a1512;border-radius:12px;padding:18px;overflow-x:auto;font:15px/1.5 Consolas,monospace;tab-size:4}.g code{font-family:Consolas,monospace;overflow-wrap:anywhere}.g li{margin:7px 0}.g .cp{font:inherit;font-weight:700;padding:9px 15px;border-radius:10px;cursor:pointer;border:2px solid #ffc857;background:transparent;color:inherit}</style><style id="a11y">.skip{position:absolute;left:-9999px;top:0;z-index:99999;background:#fff;color:#000;padding:12px 18px;font:700 18px/1.3 sans-serif}.skip:focus{left:8px;top:8px}:focus-visible{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 7px #000!important}#main:focus{outline:0!important;box-shadow:none!important}.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}footer a{display:inline-block;padding:4px 2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body><a class="skip" href="#main">Skip to the main part</a><header><a href="/">Lantern &amp; Rocket</a><a href="/#skyfall">Skyfall Frontier</a><a href="/#space">Galactic Overrun</a><a href="/#drakvarn">Drakvarn</a><a href="/#films">Films</a><a href="/#everywhere">All links</a><a href="/download/">Downloads</a><a href="/get-a-game/">Get a game</a></header><div class="sky" data-view="space" data-spin="space"><canvas id="world" aria-hidden="true"></canvas><div class="words"><h1>How to make a health bar in Godot 4, on screen and above enemies</h1>
+<p>A bar that goes from green over yellow to red, with a white part that shows how big the last hit was. The same script works in the corner of the screen and above the head of a 3D enemy.</p></div></div><main class="read"><span id="main" tabindex="-1"></span><div class="g">
+<img src="health.jpg" width="1120" height="630" alt="A robot with a yellow health bar above its head, and the bar of the player with a heart in the corner, made in Godot">
+<h2>1. The script</h2><p>Save this as <code>health_bar.gd</code>. It needs no pictures.</p>
+<pre>class_name HealthBar
+extends Control
+# A health bar for the screen, or above the head of an enemy: set Follow for that.
+
+signal died
+
+@export var max_health := 100.0
+@export var follow: Node3D
+@export var height := 2.0  # how far above Follow, in meters
+
+var health := 0.0
+var shown := 0.0  # the bright part, moves fast
+var trail := 0.0  # the white part, comes after it
+var wait := 0.0
+var box := StyleBoxFlat.new()
+
+
+func _ready() -&gt; void:
+	health = max_health
+	shown = max_health
+	trail = max_health
+	mouse_filter = Control.MOUSE_FILTER_IGNORE  # clicks go through to the game
+
+
+func damage(amount: float) -&gt; void:
+	if health &lt;= 0.0:
+		return  # already dead, so died is sent only once
+	health = clampf(health - amount, 0.0, max_health)
+	wait = 0.4
+	if health &lt;= 0.0:
+		died.emit()
+
+
+func heal(amount: float) -&gt; void:
+	if health &gt; 0.0:
+		health = clampf(health + amount, 0.0, max_health)
+
+
+func _process(delta: float) -&gt; void:
+	shown = move_toward(shown, health, max_health * 3.0 * delta)
+	wait -= delta
+	if trail &lt; shown:
+		trail = shown
+	elif wait &lt;= 0.0:
+		trail = move_toward(trail, shown, max_health * 0.6 * delta)
+	if follow:
+		stay_above()
+	queue_redraw()
+
+
+func stay_above() -&gt; void:
+	var camera := get_viewport().get_camera_3d()
+	if not camera:
+		return
+	var point := follow.global_position + Vector3.UP * height
+	visible = health &gt; 0.0 and not camera.is_position_behind(point)
+	position = camera.unproject_position(point) - size / 2.0
+
+
+func _draw() -&gt; void:
+	draw_part(1.0, Color(0.05, 0.07, 0.12, 0.85), 0.0)
+	draw_part(trail / max_health, Color(1, 1, 1, 0.8), 3.0)
+	var part := shown / max_health
+	draw_part(part, Color.from_hsv(part * 0.35, 0.8, 0.95), 3.0)  # green, yellow, red
+
+
+func draw_part(part: float, color: Color, edge: float) -&gt; void:
+	if part &lt;= 0.0:
+		return
+	var rect := Rect2(Vector2.ZERO, size).grow(-edge)
+	rect.size.x *= part
+	box.bg_color = color
+	box.set_corner_radius_all(int(rect.size.y / 2.0))
+	draw_style_box(box, rect)</pre>
+<h2>2. A bar for the player</h2><p>In your game scene, add a CanvasLayer, and a Control node inside it. Put the script on the Control node. Drag the node to the place and size you want, for example 380 wide and 36 high.</p>
+<h2>3. A bar above an enemy</h2><p>Add one more Control node to the same CanvasLayer, for example 220 wide and 24 high, with the same script. In the Inspector, set <b>Follow</b> to your enemy, and <b>Height</b> to a little more than its size in meters.</p>
+<h2>4. Hit and heal</h2><p>Call <code>damage()</code> and <code>heal()</code> from your game. When the health is gone, the bar sends the signal <code>died</code> one time. This is the script of our example. It sits on the root of the scene, and the two bars are set in the Inspector:</p>
+<pre>extends Node
+# Space hits the robot, H hits you, J heals you.
+
+@export var robot_bar: HealthBar
+@export var my_bar: HealthBar
+
+
+func _ready() -&gt; void:
+	var player: AnimationPlayer = robot_bar.follow.get_node("AnimationPlayer")
+	player.get_animation("Idle").loop_mode = Animation.LOOP_LINEAR
+	player.play("Idle")
+	robot_bar.died.connect(func() -&gt; void: robot_bar.follow.hide())
+
+
+func _unhandled_key_input(event: InputEvent) -&gt; void:
+	if not event.is_pressed() or event.is_echo():
+		return
+	match (event as InputEventKey).keycode:
+		KEY_SPACE:
+			robot_bar.damage(20)
+		KEY_H:
+			my_bar.damage(15)
+		KEY_J:
+			my_bar.heal(25)</pre>
+<h2>How it works</h2><ul><li><code>health</code> is the true number and changes at once. <code>shown</code> and <code>trail</code> are only for the eye. They run after it with <code>move_toward</code>, the white one later and slower.</li><li><code>camera.unproject_position()</code> says where a point of the 3D world is on the screen. So the bar always has the same size and is easy to see, also far away.</li><li>A point behind the camera also gets a place on the screen. <code>is_position_behind()</code> hides the bar then.</li><li>A <code>StyleBoxFlat</code> can be drawn with <code>draw_style_box</code>. That gives round corners without a picture.</li></ul>
+<h2>Good to know</h2><ul><li>The bar is drawn over everything, so it can be seen through walls. Set <code>visible</code> to false when a wall is between.</li><li>Remove the bar together with the enemy: <code>bar.queue_free()</code> next to <code>enemy.queue_free()</code>.</li><li>Do not use only the color to tell that health is low. Some people cannot see red and green apart. The length of the bar helps them.</li></ul>
+<h2>The robot and the heart</h2><p>Both are in our <a href="https://github.com/samautogear-commits/free-game-assets">free samples</a>. The <a href="/animated-people/">people pack</a> has more characters that walk, run and wave, and the <a href="/game-menus/">menu pack</a> has more symbols and finished bars.</p>
+<h2>More for your game</h2><p><a href="https://lanternrocket.itch.io/64-game-surfaces">Game Maker Tools</a>: the sky maker, texture maker and sound maker with big sizes, for use without internet, together with 64 finished surfaces. $1 for everything. See also our <a href="/game-assets/">other packs</a>.</p><p><a href="/guides/">All guides</a> · <a href="https://github.com/samautogear-commits/godot-4-examples">All examples as one free Godot project</a></p><p>These guides were written with the help of AI. The code was run in Godot 4.8 before we put it here.</p><script>for(const p of document.querySelectorAll(".g pre")){const b=document.createElement("button");b.className="cp";b.textContent="Copy the script";b.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);b.textContent="Copied"}catch(e){getSelection().selectAllChildren(p);b.textContent="Selected. Press Ctrl+C"}};p.before(b)}</script></div></main><footer>Free games made with the help of AI. <a href="/about.html">About</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/licenses/">Licenses</a> · <a href="/accessibility/">Accessibility</a></footer><script src="/ads.js"></script><script src="/tip.js?7"></script><script src="/world.js?8"></script></body></html>
