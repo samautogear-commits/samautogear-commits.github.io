@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How to make coins the player can pick up in Godot 4, with a counter and sound</title><meta name="description" content="Coins for Godot 4 that turn, float, play a sound and count up when the player touches them. Area3D, signals and two short scripts to copy. Tested in Godot 4.8."><link rel="canonical" href="https://samautogear-commits.github.io/guides/godot-coins/"><meta property="og:title" content="How to make coins the player can pick up in Godot 4, with a counter and sound"><meta property="og:description" content="Coins for Godot 4 that turn, float, play a sound and count up when the player touches them. Area3D, signals and two short scripts to copy. Tested in Godot 4.8."><meta property="og:image" content="https://samautogear-commits.github.io/guides/godot-coins/coins.jpg"><meta name="google-adsense-account" content="ca-pub-6605010417006486"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 9 9%22><circle cx=%224.5%22 cy=%224.5%22 r=%224.5%22 fill=%22%23ffc857%22/></svg>"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/sky.css"><style>#world{display:none!important}.sky{min-height:0!important;height:auto!important;padding-top:30px;padding-bottom:16px}.g img{width:100%;height:auto;border-radius:12px;display:block;margin:18px 0}.g pre{background:#0a1512;border-radius:12px;padding:18px;overflow-x:auto;font:15px/1.5 Consolas,monospace;tab-size:4}.g code{font-family:Consolas,monospace;overflow-wrap:anywhere}.g li{margin:7px 0}.g .cp{font:inherit;font-weight:700;padding:9px 15px;border-radius:10px;cursor:pointer;border:2px solid #ffc857;background:transparent;color:inherit}</style><style id="a11y">@media(max-width:260px){h1,h2,h3,p,a{overflow-wrap:anywhere}h1{font-size:30px!important}h2{font-size:25px!important}.stop .in{min-width:0;max-width:100%}.all{grid-template-columns:minmax(0,1fr)!important}}.skip{position:absolute;left:-9999px;top:0;z-index:99999;background:#fff;color:#000;padding:12px 18px;font:700 18px/1.3 sans-serif}.skip:focus{left:8px;top:8px}:focus-visible{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 7px #000!important}#main:focus{outline:0!important;box-shadow:none!important}.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}footer a{display:inline-block;padding:4px 2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body><a class="skip" href="#main">Skip to the main part</a><header><a href="/">Lantern &amp; Rocket</a><a href="/#skyfall">Skyfall Frontier</a><a href="/#space">Galactic Overrun</a><a href="/#drakvarn">Drakvarn</a><a href="/#films">Films</a><a href="/#everywhere">All links</a><a href="/download/">Downloads</a><a href="/get-a-game/">Get a game</a></header><div class="sky" data-view="space" data-spin="space"><canvas id="world" aria-hidden="true"></canvas><div class="words"><h1>How to make coins the player can pick up in Godot 4, with a counter and sound</h1>
+<p>A coin is an <b>Area3D</b>. When the player touches it, it tells the counter, plays a sound, jumps up and is gone. It works the same way for hearts, keys and gems.</p></div></div><main class="read"><span id="main" tabindex="-1"></span><div class="g">
+<img src="coins.jpg" width="1120" height="630" alt="A man in a red shirt walks toward a row of gold coins between old stone walls. The counter shows Coins: 1.">
+<h2>1. Build one coin</h2><ol><li>Make a new scene with an <b>Area3D</b> and call it <b>Coin</b>.</li><li>Add a <b>CollisionShape3D</b> with a <b>SphereShape3D</b>, radius 0.45. Bigger than the coin feels better, because a near miss still counts.</li><li>Add a <b>Node3D</b> called <b>Model</b>. Put your coin model in it. Ours is a flat <b>CylinderMesh</b>, turned 90 degrees on X, with a gold material: Metallic 0.85, Roughness 0.28 and a little Emission.</li><li>Add an <b>AudioStreamPlayer</b> called <b>Sound</b> and give it a short sound.</li><li>Save it as <code>coin.tscn</code>.</li></ol>
+<h2>2. The coin script</h2><p>Save this as <code>coin.gd</code> and put it on the Area3D.</p>
+<pre>extends Area3D
+# A coin that turns, floats and can be picked up once.
+# Put it on an Area3D. It needs a CollisionShape3D, a Node3D "Model" and an AudioStreamPlayer "Sound".
+
+signal picked_up(value: int)
+
+@export var value := 1
+@export var turn_speed := 180.0  # degrees in a second
+@export var float_height := 0.08  # in meters
+
+var taken := false
+var time := 0.0
+
+@onready var model: Node3D = $Model
+@onready var sound: AudioStreamPlayer = $Sound
+
+
+func _ready() -&gt; void:
+	add_to_group("coins")
+	body_entered.connect(_on_body_entered)
+	time = position.x + position.z  # so that not all coins move the same way
+
+
+func _process(delta: float) -&gt; void:
+	time += delta
+	model.rotation_degrees.y += turn_speed * delta
+	if not taken:
+		model.position.y = sin(time * 3.0) * float_height
+
+
+func _on_body_entered(body: Node3D) -&gt; void:
+	if taken or not body.is_in_group("player"):
+		return
+	taken = true  # so that a coin never counts twice
+	picked_up.emit(value)
+	sound.pitch_scale = randf_range(0.95, 1.08)
+	sound.play()
+
+	# Jump up, turn fast and get small. Then the coin is gone.
+	turn_speed = 900.0
+	var tween := create_tween().set_parallel()
+	tween.tween_property(model, "position:y", 1.1, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property(model, "scale", Vector3.ONE * 0.01, 0.35).set_ease(Tween.EASE_IN)
+	await sound.finished  # wait, or the sound stops in the middle
+	queue_free()</pre>
+<h2>3. Tell the coin who the player is</h2><p>Click on your player, open the <b>Node</b> tab beside the Inspector, then <b>Groups</b>, and add the group <code>player</code>. The player must be a CharacterBody3D or another body. Without the group, no coin can be picked up.</p>
+<h2>4. The counter</h2><p>In your level, add a <b>CanvasLayer</b> with a <b>Label</b> in it. Save this as <code>coin_counter.gd</code> and put it on the Label.</p>
+<pre>extends Label
+# Shows how many coins the player has. Put it on a Label.
+
+signal all_found
+
+var coins := 0
+var left := 0
+
+
+func _ready() -&gt; void:
+	# Wait one frame, so that every coin is in the group.
+	await get_tree().process_frame
+	for coin in get_tree().get_nodes_in_group("coins"):
+		coin.picked_up.connect(_on_coin_picked_up)
+		left += 1
+	show_coins()
+
+
+func _on_coin_picked_up(value: int) -&gt; void:
+	coins += value
+	left -= 1
+	show_coins()
+
+	# A small jump of the number.
+	pivot_offset = size / 2.0
+	scale = Vector2.ONE * 1.35
+	create_tween().tween_property(self, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if left == 0:
+		all_found.emit()
+
+
+func show_coins() -&gt; void:
+	text = "Coins: %d" % coins
+	if left == 0:
+		text += "  You found all!"</pre>
+<h2>5. Try it</h2><p>Drag <code>coin.tscn</code> into your level a few times and press F6. Walk through the coins. The counter finds all of them by itself.</p>
+<h2>How it works</h2><ul><li><code>taken</code> makes sure that a coin never counts twice.</li><li><code>is_in_group("player")</code> means that enemies and rolling balls do not take your coins.</li><li><code>await sound.finished</code> keeps the coin until its sound is over. The model is already too small to see by then.</li><li><code>all_found</code> is a signal of its own. Connect it to open a door or to end the level.</li><li>Set <b>Value</b> in the Inspector to make a big coin worth 5.</li></ul>
+<h2>If something is wrong</h2><ul><li><b>Nothing happens when I touch a coin.</b> Look at the group first. Then look at the <b>Collision Mask</b> of the coin: it needs the layer of the player.</li><li><b>Coins that I add later do not count.</b> The counter looks for coins only once, at the start. For a new coin, connect it yourself: <code>coin.picked_up.connect(counter._on_coin_picked_up)</code> and add 1 to <code>counter.left</code>.</li><li><b>The game waits forever for the sound.</b> The sound is set to loop. Turn Loop off in the Import tab. If Sound has no file at all, the coin is not removed either.</li><li><b>The camera jumps near a coin.</b> That happens only with solid bodies. Keep the coin an Area3D.</li></ul>
+<h2>Next steps</h2><p>Keep the number when the game closes: <a href="/guides/godot-save-game/">save and load a game</a>. The player and the camera in the picture are from <a href="/guides/godot-third-person-camera/">the third person camera guide</a>. The coin sound was made with a few lines of code. You can make your own in our free <a href="/sound-maker/">sound maker</a>.</p>
+<h2>More treasure</h2><p>Our <a href="/dungeon/">dungeon pack</a> has 85 models: piles of coins, keys, chests, potions and a crown. The <a href="/game-icons/">icon pack</a> has pictures for your counter.</p>
+<h2>More for your game</h2><p><a href="https://lanternrocket.itch.io/64-game-surfaces">Game Maker Tools</a>: the sky maker, texture maker and sound maker with big sizes, for use without internet, together with 64 finished surfaces. $3.99 for everything. See also our <a href="/game-assets/">other packs</a>.</p><p><a href="/guides/">All guides</a> · <a href="https://github.com/samautogear-commits/godot-4-examples">All examples as one free Godot project</a></p><p>These guides were written with the help of AI. The code was run in Godot 4.8 before we put it here.</p><script>for(const p of document.querySelectorAll(".g pre")){const b=document.createElement("button");b.className="cp";b.textContent="Copy the script";b.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);b.textContent="Copied"}catch(e){getSelection().selectAllChildren(p);b.textContent="Selected. Press Ctrl+C"}};p.before(b)}</script></div></main><footer>Free games made with the help of AI. <a href="/about.html">About</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/licenses/">Licenses</a> · <a href="/accessibility/">Accessibility</a></footer><script src="/ads.js"></script><script src="/tip.js?7"></script><script src="/world.js?8"></script></body></html>
