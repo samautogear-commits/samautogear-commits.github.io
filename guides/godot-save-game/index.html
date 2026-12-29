@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How to save and load a game in Godot 4</title><meta name="description" content="A short script to save and load a game in Godot 4 with JSON: coins, objects and their places. It keeps a spare save in case a file breaks. Tested in Godot 4.8."><link rel="canonical" href="https://samautogear-commits.github.io/guides/godot-save-game/"><meta property="og:title" content="How to save and load a game in Godot 4"><meta property="og:description" content="A short script to save and load a game in Godot 4 with JSON: coins, objects and their places. It keeps a spare save in case a file breaks. Tested in Godot 4.8."><meta property="og:image" content="https://samautogear-commits.github.io/guides/godot-save-game/save.jpg"><meta name="google-adsense-account" content="ca-pub-6605010417006486"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 9 9%22><circle cx=%224.5%22 cy=%224.5%22 r=%224.5%22 fill=%22%23ffc857%22/></svg>"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/sky.css"><style>#world{display:none!important}.sky{min-height:0!important;height:auto!important;padding-top:30px;padding-bottom:16px}.g img{width:100%;height:auto;border-radius:12px;display:block;margin:18px 0}.g pre{background:#0a1512;border-radius:12px;padding:18px;overflow-x:auto;font:15px/1.5 Consolas,monospace;tab-size:4}.g code{font-family:Consolas,monospace;overflow-wrap:anywhere}.g li{margin:7px 0}.g .cp{font:inherit;font-weight:700;padding:9px 15px;border-radius:10px;cursor:pointer;border:2px solid #ffc857;background:transparent;color:inherit}</style><style id="a11y">@media(max-width:260px){h1,h2,h3,p,a{overflow-wrap:anywhere}h1{font-size:30px!important}h2{font-size:25px!important}.stop .in{min-width:0;max-width:100%}.all{grid-template-columns:minmax(0,1fr)!important}}.skip{position:absolute;left:-9999px;top:0;z-index:99999;background:#fff;color:#000;padding:12px 18px;font:700 18px/1.3 sans-serif}.skip:focus{left:8px;top:8px}:focus-visible{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 7px #000!important}#main:focus{outline:0!important;box-shadow:none!important}.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}footer a{display:inline-block;padding:4px 2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body><a class="skip" href="#main">Skip to the main part</a><header><a href="/">Lantern &amp; Rocket</a><a href="/#skyfall">Skyfall Frontier</a><a href="/#space">Galactic Overrun</a><a href="/#drakvarn">Drakvarn</a><a href="/#films">Films</a><a href="/#everywhere">All links</a><a href="/download/">Downloads</a><a href="/get-a-game/">Get a game</a></header><div class="sky" data-view="space" data-spin="space"><canvas id="world" aria-hidden="true"></canvas><div class="words"><h1>How to save and load a game in Godot 4</h1>
+<p>Save coins, objects and where they stand, and get everything back the next time the game starts. The script also keeps the save before as a spare, so a broken file does not cost the player everything.</p></div></div><main class="read"><span id="main" tabindex="-1"></span><div class="g">
+<img src="save.jpg" width="1120" height="630" alt="A table with a burger, donuts, apples, pizza and a crate of carrots in Godot, with the words Saved and Coins: 24">
+<h2>1. The script that saves</h2><p>Save this as <code>save_game.gd</code>. You do not put it on a node. Because of <code>class_name</code> you can use it everywhere.</p>
+<pre>class_name SaveGame
+extends RefCounted
+# Writes a Dictionary to a file and reads it back. Keeps the save before as a spare.
+
+const FILE := "user://save.json"
+const SPARE := "user://save_before.json"
+const VERSION := 1
+
+
+static func write(data: Dictionary) -&gt; bool:
+	var fresh := FILE + ".new"
+	var file := FileAccess.open(fresh, FileAccess.WRITE)
+	if file == null:
+		push_warning("Cannot save: %s" % error_string(FileAccess.get_open_error()))
+		return false
+	file.store_string(JSON.stringify({"version": VERSION, "data": data}, "\t"))
+	var result := file.get_error()
+	file.close()
+	if result != OK:
+		return false
+	# Only now, with the new file complete, touch the old one.
+	if not _open(FILE).is_empty():
+		DirAccess.rename_absolute(FILE, SPARE)
+	return DirAccess.rename_absolute(fresh, FILE) == OK
+
+
+static func read() -&gt; Dictionary:
+	var data := _open(FILE)
+	return data if not data.is_empty() else _open(SPARE)
+
+
+static func _open(path: String) -&gt; Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+		return {}
+	if json.data is Dictionary and json.data.get("version") == float(VERSION) and json.data.get("data") is Dictionary:
+		return json.data.data
+	return {}</pre>
+<h2>2. Use it</h2><p>There are only two calls. Give it a Dictionary with everything that you want to keep:</p>
+<pre>SaveGame.write({"coins": coins, "level": 3})
+
+var data := SaveGame.read()
+coins = int(data.get("coins", 0))</pre>
+<p><code>read()</code> gives an empty Dictionary when there is no save yet. The second value in <code>get()</code> is used when something is missing, for example in a save from an older version of your game.</p>
+<h2>3. Save objects that were made in the game</h2><p>In our example you click on a table to put food there. For each piece we save what it is, where it is and how it is turned. When loading, we make the pieces again. The scene has a Node3D with the name Food on top of the table, a Camera3D, and a CanvasLayer with the name Screen and a Label with the name Words inside it.</p>
+<pre>extends Node3D
+# Click on the table to put food there. F5 saves, F9 loads, Delete clears the table.
+
+const FOOD := {
+	"apple": preload("res://save/Apple_Red.glb"),
+	"burger": preload("res://save/Burger.glb"),
+	"carrots": preload("res://save/Crate_Carrots.glb"),
+	"donut": preload("res://save/Donut_Pink.glb"),
+	"pizza": preload("res://save/Pizza_Slice.glb"),
+}
+const TABLE := Vector2(0.58, 0.26)  # half of its length and depth, in meters
+
+var coins := 40
+
+@onready var words: Label = $Screen/Words
+
+
+func _ready() -&gt; void:
+	load_game()
+
+
+func save_game() -&gt; void:
+	var food := []
+	for one: Node3D in $Food.get_children():
+		food.append({"kind": one.get_meta("kind"), "x": one.position.x, "z": one.position.z, "turn": one.rotation.y})
+	var good := SaveGame.write({"coins": coins, "food": food})
+	show_words("Saved" if good else "Could not save")
+
+
+func load_game() -&gt; void:
+	var data := SaveGame.read()
+	if data.is_empty():
+		show_words("No save yet")
+		return
+	clear()
+	coins = int(data.get("coins", 40))
+	for one: Dictionary in data.get("food", []):
+		put(one.get("kind", ""), Vector3(one.get("x", 0.0), 0, one.get("z", 0.0)), one.get("turn", 0.0))
+	show_words("Loaded")
+
+
+func put(kind: String, place: Vector3, turn: float) -&gt; void:
+	if not FOOD.has(kind):
+		return
+	var one: Node3D = FOOD[kind].instantiate()
+	one.set_meta("kind", kind)
+	one.position = place
+	one.rotation.y = turn
+	$Food.add_child(one)
+
+
+func clear() -&gt; void:
+	for one in $Food.get_children():
+		$Food.remove_child(one)
+		one.queue_free()
+
+
+func show_words(text: String) -&gt; void:
+	words.text = "%s\nCoins: %d" % [text, coins]
+
+
+func _unhandled_input(event: InputEvent) -&gt; void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var camera := get_viewport().get_camera_3d()
+		var top := Plane(Vector3.UP, $Food.global_position.y)
+		var hit = top.intersects_ray(camera.project_ray_origin(event.position), camera.project_ray_normal(event.position))
+		if hit == null or coins &lt; 2:
+			return
+		var place: Vector3 = $Food.to_local(hit)
+		if absf(place.x) &lt; TABLE.x and absf(place.z) &lt; TABLE.y:
+			coins -= 2
+			put(FOOD.keys().pick_random(), place, randf() * TAU)
+			show_words("Not saved yet")
+	elif event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_F5:
+				save_game()
+			KEY_F9:
+				load_game()
+			KEY_DELETE:
+				clear()
+				show_words("Empty table")</pre>
+<h2>How it works</h2><ul><li><code>user://</code> is a folder that Godot makes for your game on every system. <code>res://</code> can not be written in a finished game.</li><li>The new save is written to its own file first. Only when it is complete does it take the place of the old one. If the power goes out in the middle, the old save is still there.</li><li>The save before is kept as <code>save_before.json</code>. <code>read()</code> takes it when the newest file can not be read.</li><li>We save short names such as <code>"burger"</code> and look them up in the <code>FOOD</code> list. So a save file can only bring back things that are in your game.</li></ul>
+<h2>Good to know</h2><ul><li>JSON has only one kind of number. A whole number comes back as a decimal number, so write <code>int()</code> around it.</li><li>JSON does not know <code>Vector3</code>. Save x, y and z one by one, as we do here.</li><li>When you change what is saved so much that old saves no longer fit, make <code>VERSION</code> one higher. Old saves are then left out.</li><li>To find the file while you make your game, open the Project menu and choose <b>Open User Data Folder</b>.</li><li>Players can open and change a JSON file. That is fine for most games that are played alone.</li></ul>
+<h2>The food</h2><p>These five models are free to try on the page of our <a href="/food-models/">food pack</a>. The whole pack has 145 food models and 143 matching icons, for cooking, shop and farm games. It costs $1.</p>
+<h2>More for your game</h2><p><a href="https://lanternrocket.itch.io/64-game-surfaces">Game Maker Tools</a>: the sky maker, texture maker and sound maker with big sizes, for use without internet, together with 64 finished surfaces. $1 for everything. See also our <a href="/game-assets/">other packs</a>.</p><p><a href="/guides/">All guides</a> · <a href="https://github.com/samautogear-commits/godot-4-examples">All examples as one free Godot project</a></p><p>These guides were written with the help of AI. The code was run in Godot 4.8 before we put it here.</p><script>for(const p of document.querySelectorAll(".g pre")){const b=document.createElement("button");b.className="cp";b.textContent="Copy the script";b.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);b.textContent="Copied"}catch(e){getSelection().selectAllChildren(p);b.textContent="Selected. Press Ctrl+C"}};p.before(b)}</script></div></main><footer>Free games made with the help of AI. <a href="/about.html">About</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/licenses/">Licenses</a> · <a href="/accessibility/">Accessibility</a></footer><script src="/ads.js"></script><script src="/tip.js?7"></script><script src="/world.js?8"></script></body></html>
