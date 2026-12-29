@@ -1,0 +1,147 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How to make an enemy follow the player in Godot 4, around walls</title><meta name="description" content="An enemy for Godot 4 that sees the player, runs after them around walls, looks where they were last and goes home. One script, with NavigationAgent3D. Tested in Godot 4.8."><link rel="canonical" href="https://samautogear-commits.github.io/guides/godot-enemy-follow/"><meta property="og:title" content="How to make an enemy follow the player in Godot 4, around walls"><meta property="og:description" content="An enemy for Godot 4 that sees the player, runs after them around walls, looks where they were last and goes home. One script, with NavigationAgent3D. Tested in Godot 4.8."><meta property="og:image" content="https://samautogear-commits.github.io/guides/godot-enemy-follow/enemy.jpg"><meta name="google-adsense-account" content="ca-pub-6605010417006486"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 9 9%22><circle cx=%224.5%22 cy=%224.5%22 r=%224.5%22 fill=%22%23ffc857%22/></svg>"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/sky.css"><style>#world{display:none!important}.sky{min-height:0!important;height:auto!important;padding-top:30px;padding-bottom:16px}.g img{width:100%;height:auto;border-radius:12px;display:block;margin:18px 0}.g pre{background:#0a1512;border-radius:12px;padding:18px;overflow-x:auto;font:15px/1.5 Consolas,monospace;tab-size:4}.g code{font-family:Consolas,monospace;overflow-wrap:anywhere}.g li{margin:7px 0}.g .cp{font:inherit;font-weight:700;padding:9px 15px;border-radius:10px;cursor:pointer;border:2px solid #ffc857;background:transparent;color:inherit}</style><style id="a11y">@media(max-width:260px){h1,h2,h3,p,a{overflow-wrap:anywhere}h1{font-size:30px!important}h2{font-size:25px!important}.stop .in{min-width:0;max-width:100%}.all{grid-template-columns:minmax(0,1fr)!important}}.skip{position:absolute;left:-9999px;top:0;z-index:99999;background:#fff;color:#000;padding:12px 18px;font:700 18px/1.3 sans-serif}.skip:focus{left:8px;top:8px}:focus-visible{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 7px #000!important}#main:focus{outline:0!important;box-shadow:none!important}.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}footer a{display:inline-block;padding:4px 2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body><a class="skip" href="#main">Skip to the main part</a><header><a href="/">Lantern &amp; Rocket</a><a href="/#skyfall">Skyfall Frontier</a><a href="/#space">Galactic Overrun</a><a href="/#drakvarn">Drakvarn</a><a href="/#films">Films</a><a href="/#everywhere">All links</a><a href="/download/">Downloads</a><a href="/get-a-game/">Get a game</a></header><div class="sky" data-view="space" data-spin="space"><canvas id="world" aria-hidden="true"></canvas><div class="words"><h1>How to make an enemy follow the player in Godot 4, around walls</h1>
+<p>The enemy waits until it sees the player. Then it runs after them and finds the way around walls. When the player hides, it looks around for a moment and goes home.</p></div></div><main class="read"><span id="main" tabindex="-1"></span><div class="g">
+<img src="enemy.jpg" width="1120" height="630" alt="A gray and orange robot runs after a man in a red shirt between walls, with the words: It sees you. Run!">
+<h2>1. Show the enemy where it can walk</h2><ol><li>Add a <b>NavigationRegion3D</b> to your scene. Put your floor and walls in it. Each one needs a StaticBody3D with a collision shape.</li><li>In the Inspector, make a new <b>NavigationMesh</b>. Open <b>Geometry</b> and set <b>Parsed Geometry Type</b> to <b>Static Colliders</b>. Under <b>Agents</b>, set the height and the radius a little bigger than your enemy.</li><li>Click <b>Bake NavigationMesh</b> above the 3D view. The blue area is where the enemy can walk.</li></ol>
+<h2>2. Build the enemy</h2><ol><li>Add a <b>CharacterBody3D</b> with a CollisionShape3D, a capsule for example.</li><li>Add a <b>NavigationAgent3D</b> to it. Set <b>Path Desired Distance</b> to 0.2, <b>Target Desired Distance</b> to 0.5 and <b>Path Height Offset</b> to 0.5.</li><li>Drag your model into it and call it <b>Model</b>. Ours has an AnimationPlayer with the animations Idle, Walk and Run. If yours have other names, change them in the script.</li></ol>
+<h2>3. The script</h2><p>Save this as <code>enemy.gd</code> and put it on the CharacterBody3D. In the Inspector, choose your player.</p>
+<pre>extends CharacterBody3D
+# An enemy that sees the player, runs after them around walls, looks where they were last, and goes home.
+
+signal saw_player
+signal caught_player
+
+@export var player: Node3D
+@export var walk_speed := 1.4
+@export var run_speed := 3.2
+@export var see_far := 9.0  # in meters
+@export var see_wide := 110.0  # in degrees, from the left edge to the right edge
+@export var catch_far := 1.1
+@export var eyes := 1.5  # how high the eyes are
+
+enum { WAIT, FOLLOW, LOOK, GO_HOME }
+
+var state := WAIT
+var home: Vector3
+var home_turn: float
+var looking := 0.0
+
+@onready var way: NavigationAgent3D = $NavigationAgent3D
+@onready var pictures: AnimationPlayer = $Model/AnimationPlayer
+
+
+func _ready() -&gt; void:
+	home = global_position
+	home_turn = rotation.y
+	wall_min_slide_angle = 0.0  # slide along walls, never stop at them
+	for animation: String in ["Idle", "Walk", "Run"]:
+		pictures.get_animation(animation).loop_mode = Animation.LOOP_LINEAR
+	pictures.play("Idle")
+
+
+func _physics_process(delta: float) -&gt; void:
+	if sees_player():
+		if state != FOLLOW:
+			saw_player.emit()
+		state = FOLLOW
+		way.target_position = player.global_position
+
+	match state:
+		WAIT:
+			rotation.y = rotate_toward(rotation.y, home_turn, 3.0 * delta)
+			go(0.0, delta)
+		FOLLOW:
+			if global_position.distance_to(player.global_position) &lt; catch_far:
+				caught_player.emit()
+				state = GO_HOME
+				way.target_position = home
+			elif way.is_navigation_finished():  # the player is gone from here
+				state = LOOK
+				looking = 3.0
+			go(run_speed, delta)
+		LOOK:
+			looking -= delta
+			rotation.y += delta * 2.0
+			go(0.0, delta)
+			if looking &lt; 0.0:
+				state = GO_HOME
+				way.target_position = home
+		GO_HOME:
+			go(walk_speed, delta)
+			if way.is_navigation_finished():
+				state = WAIT
+
+
+func go(speed: float, delta: float) -&gt; void:
+	var direction := Vector3.ZERO
+	if speed &gt; 0.0 and not way.is_navigation_finished():
+		direction = way.get_next_path_position() - global_position
+		direction.y = 0.0
+		direction = direction.normalized()
+		if direction != Vector3.ZERO:
+			rotation.y = rotate_toward(rotation.y, atan2(direction.x, direction.z), 8.0 * delta)
+	velocity.x = direction.x * speed
+	velocity.z = direction.z * speed
+	velocity.y -= 9.8 * delta
+	move_and_slide()
+
+	var wanted := "Idle"
+	if direction != Vector3.ZERO:
+		wanted = "Run" if speed == run_speed else "Walk"
+	if pictures.current_animation != wanted:
+		pictures.play(wanted, 0.2)
+
+
+func sees_player() -&gt; bool:
+	var from := global_position + Vector3.UP * eyes
+	var to := player.global_position + Vector3.UP * eyes
+	if from.distance_to(to) &gt; see_far:
+		return false
+	# The models look along +Z. For models that look along -Z, take -global_basis.z.
+	var side := rad_to_deg(global_basis.z.angle_to(to - from))
+	if state != FOLLOW and side &gt; see_wide / 2.0:
+		return false
+	# A ray from eye to eye. If it hits a wall first, the enemy sees nothing.
+	var ray := PhysicsRayQueryParameters3D.create(from, to)
+	ray.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit.is_empty() or hit.collider == player</pre>
+<h2>4. Do something when it catches you</h2><p>The enemy sends the signals <code>saw_player</code> and <code>caught_player</code>. This is the script of our example. It also moves the player with the arrow keys:</p>
+<pre>extends Node3D
+# Walk with the arrow keys. Hide behind a wall, and the robot loses you.
+
+@onready var player: CharacterBody3D = $Player
+@onready var steps: AnimationPlayer = $Player/Model/AnimationPlayer
+@onready var enemy := $Robot
+@onready var words: Label = $Screen/Words
+
+var start: Vector3
+
+
+func _ready() -&gt; void:
+	start = player.global_position
+	$Ground.bake_navigation_mesh(false)  # finds out where one can walk
+	for animation: String in ["Idle", "Run"]:
+		steps.get_animation(animation).loop_mode = Animation.LOOP_LINEAR
+	enemy.saw_player.connect(func() -&gt; void: words.text = "It sees you. Run!")
+	enemy.caught_player.connect(caught)
+
+
+func _physics_process(delta: float) -&gt; void:
+	var keys := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	player.velocity = Vector3(keys.x * 3.6, player.velocity.y - 9.8 * delta, keys.y * 3.6)
+	player.move_and_slide()
+	if keys != Vector2.ZERO:
+		player.rotation.y = lerp_angle(player.rotation.y, atan2(keys.x, keys.y), 10.0 * delta)
+	steps.play("Run" if keys != Vector2.ZERO else "Idle", 0.2)
+	if enemy.state == enemy.GO_HOME and words.text == "It sees you. Run!":
+		words.text = "It lost you."
+
+
+func caught() -&gt; void:
+	words.text = "Caught!"
+	player.global_position = start</pre>
+<h2>How it works</h2><ul><li>The enemy always does one of four things: wait, follow, look around or go home. <code>state</code> says which one.</li><li><code>sees_player</code> asks three questions. Is the player near enough? Is the player in front of the enemy? Is there no wall between them?</li><li>The target is moved only while the enemy sees the player. So it runs to the place where it saw them last.</li><li><code>get_next_path_position</code> gives the next corner of the way. The enemy turns to it and walks.</li></ul>
+<h2>If the enemy does not move</h2><ul><li><b>It stands still and turns.</b> The walk area floats a little above the floor, up to half a meter. The enemy then never reaches the first point. <b>Path Height Offset</b> repairs that. In the menu Debug, switch on <b>Visible Navigation</b> to see it.</li><li><b>It gets stuck at corners.</b> Make the agent radius of the NavigationMesh bigger than the body of the enemy, and keep Path Desired Distance small.</li><li><b>It never sees the player.</b> Your model may look along -Z. Then write <code>-global_basis.z</code> in <code>sees_player</code>, and turn the model half around.</li><li><b>You built the level with code.</b> Call <code>bake_navigation_mesh()</code> when it is ready, as in our example.</li></ul>
+<h2>Next steps</h2><p>Give the player a <a href="/guides/godot-health-bar/">health bar</a> and take some health when the enemy catches them. Here is more about <a href="/guides/godot-animations/">idle, walk and run animations</a>.</p>
+<h2>The robot and the man</h2><p>Both are in our <a href="https://github.com/samautogear-commits/free-game-assets">free samples</a>. The <a href="/animated-people/">whole pack</a> has 45 people, heroes and monsters that walk, run and jump, together with 64 animals.</p>
+<h2>More for your game</h2><p><a href="https://lanternrocket.itch.io/64-game-surfaces">Game Maker Tools</a>: the sky maker, texture maker and sound maker with big sizes, for use without internet, together with 64 finished surfaces. $3.99 for everything. See also our <a href="/game-assets/">other packs</a>.</p><p><a href="/guides/">All guides</a> · <a href="https://github.com/samautogear-commits/godot-4-examples">All examples as one free Godot project</a></p><p>These guides were written with the help of AI. The code was run in Godot 4.8 before we put it here.</p><script>for(const p of document.querySelectorAll(".g pre")){const b=document.createElement("button");b.className="cp";b.textContent="Copy the script";b.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);b.textContent="Copied"}catch(e){getSelection().selectAllChildren(p);b.textContent="Selected. Press Ctrl+C"}};p.before(b)}</script></div></main><footer>Free games made with the help of AI. <a href="/about.html">About</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/licenses/">Licenses</a> · <a href="/accessibility/">Accessibility</a></footer><script src="/ads.js"></script><script src="/tip.js?7"></script><script src="/world.js?8"></script></body></html>
