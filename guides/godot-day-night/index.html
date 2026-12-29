@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How to make day and night in Godot 4, with stars and lamps</title><meta name="description" content="One script for a day and night cycle in Godot 4: the sun and the moon move, the sky changes color, stars come out and lamps go on. No pictures needed. Tested in Godot 4.8."><link rel="canonical" href="https://samautogear-commits.github.io/guides/godot-day-night/"><meta property="og:title" content="How to make day and night in Godot 4, with stars and lamps"><meta property="og:description" content="One script for a day and night cycle in Godot 4: the sun and the moon move, the sky changes color, stars come out and lamps go on. No pictures needed. Tested in Godot 4.8."><meta property="og:image" content="https://samautogear-commits.github.io/guides/godot-day-night/day.jpg"><meta name="google-adsense-account" content="ca-pub-6605010417006486"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 9 9%22><circle cx=%224.5%22 cy=%224.5%22 r=%224.5%22 fill=%22%23ffc857%22/></svg>"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/sky.css"><style>#world{display:none!important}.sky{min-height:0!important;height:auto!important;padding-top:30px;padding-bottom:16px}.g img{width:100%;height:auto;border-radius:12px;display:block;margin:18px 0}.g pre{background:#0a1512;border-radius:12px;padding:18px;overflow-x:auto;font:15px/1.5 Consolas,monospace;tab-size:4}.g code{font-family:Consolas,monospace;overflow-wrap:anywhere}.g li{margin:7px 0}.g .cp{font:inherit;font-weight:700;padding:9px 15px;border-radius:10px;cursor:pointer;border:2px solid #ffc857;background:transparent;color:inherit}</style><style id="a11y">@media(max-width:260px){h1,h2,h3,p,a{overflow-wrap:anywhere}h1{font-size:30px!important}h2{font-size:25px!important}.stop .in{min-width:0;max-width:100%}.all{grid-template-columns:minmax(0,1fr)!important}}.skip{position:absolute;left:-9999px;top:0;z-index:99999;background:#fff;color:#000;padding:12px 18px;font:700 18px/1.3 sans-serif}.skip:focus{left:8px;top:8px}:focus-visible{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 7px #000!important}#main:focus{outline:0!important;box-shadow:none!important}.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}footer a{display:inline-block;padding:4px 2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body><a class="skip" href="#main">Skip to the main part</a><header><a href="/">Lantern &amp; Rocket</a><a href="/#skyfall">Skyfall Frontier</a><a href="/#space">Galactic Overrun</a><a href="/#drakvarn">Drakvarn</a><a href="/#films">Films</a><a href="/#everywhere">All links</a><a href="/download/">Downloads</a><a href="/get-a-game/">Get a game</a></header><div class="sky" data-view="space" data-spin="space"><canvas id="world" aria-hidden="true"></canvas><div class="words"><h1>How to make day and night in Godot 4, with stars and lamps</h1>
+<p>The sun comes up, the sky turns red in the evening, stars come out, and the lamps go on by themselves. One script does it all, and it needs no pictures.</p></div></div><main class="read"><span id="main" tabindex="-1"></span><div class="g">
+<img src="day.jpg" width="1120" height="630" alt="The same yellow house at seven in the morning, at one, at sunset with the lamps on, and at night under the stars, made in Godot">
+<h2>1. The script</h2><p>Save this as <code>day_night.gd</code>.</p>
+<pre>extends Node3D
+# Day and night: moves the sun and the moon, colors the sky, shows stars, turns on lamps.
+
+signal night_started
+signal day_started
+
+@export var hour := 9.0  # 0 to 24
+@export var minutes_per_day := 4.0  # real minutes for one whole day
+@export var direction := 30.0  # turns the path of the sun, in degrees
+
+const NIGHT_TOP := Color(0.01, 0.015, 0.05)
+const NIGHT_HORIZON := Color(0.05, 0.07, 0.16)
+const DAY_TOP := Color(0.18, 0.42, 0.8)
+const DAY_HORIZON := Color(0.62, 0.76, 0.9)
+const SUNSET := Color(1.0, 0.45, 0.2)
+
+var sun := DirectionalLight3D.new()
+var moon := DirectionalLight3D.new()
+var environment := Environment.new()
+var colors := ProceduralSkyMaterial.new()
+var night := false
+
+
+func _ready() -&gt; void:
+	var sky := Sky.new()
+	sky.sky_material = colors
+	sky.radiance_size = Sky.RADIANCE_SIZE_256
+	sky.process_mode = Sky.PROCESS_MODE_REALTIME  # the sky changes all the time
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = sky
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.ambient_light_sky_contribution = 0.5  # half from the sky, half from the horizon color
+	var world := WorldEnvironment.new()
+	world.environment = environment
+	add_child(world)
+
+	colors.sky_cover = make_stars()
+	colors.sun_angle_max = 7.0  # a smaller glow around the sun and the moon
+	sun.shadow_enabled = true
+	moon.shadow_enabled = true
+	moon.light_color = Color(0.6, 0.72, 1.0)
+	add_child(sun)
+	add_child(moon)
+	show_hour()
+	set_lamps()
+
+
+func _process(delta: float) -&gt; void:
+	hour = fposmod(hour + delta * 24.0 / (minutes_per_day * 60.0), 24.0)
+	show_hour()
+
+
+func show_hour() -&gt; void:
+	# 6 o'clock: the sun comes up. 12: it is at the top. 18: it goes down.
+	var angle := (hour - 6.0) / 24.0 * TAU
+	var path := Basis(Vector3.UP, deg_to_rad(direction)) * Basis(Vector3.BACK, 0.5)
+	sun.basis = path * Basis(Vector3.RIGHT, -angle)
+	moon.basis = path * Basis(Vector3.RIGHT, PI - angle)
+	var height := sun.basis.z.y  # 1 is high in the sky, below 0 is under the ground
+
+	sun.light_energy = smoothstep(-0.05, 0.2, height) * 1.4
+	sun.light_color = SUNSET.lerp(Color(1.0, 0.97, 0.9), smoothstep(0.0, 0.4, height))
+	sun.visible = sun.light_energy &gt; 0.0
+	moon.light_energy = smoothstep(0.05, 0.3, -height) * 0.25
+	moon.visible = moon.light_energy &gt; 0.0
+
+	var day := smoothstep(-0.15, 0.3, height)
+	var red := 1.0 - smoothstep(0.0, 0.3, absf(height))
+	var horizon := NIGHT_HORIZON.lerp(DAY_HORIZON, day).lerp(SUNSET, red * 0.7)
+	colors.sky_top_color = NIGHT_TOP.lerp(DAY_TOP, day)
+	colors.sky_horizon_color = horizon
+	colors.ground_horizon_color = horizon
+	colors.ground_bottom_color = horizon.darkened(0.6)
+	colors.sky_cover_modulate = Color(1, 1, 1, 1.0 - smoothstep(-0.25, 0.0, height))
+	environment.ambient_light_color = horizon
+
+	if night != (height &lt; 0.05):
+		night = not night
+		set_lamps()
+		if night:
+			night_started.emit()
+		else:
+			day_started.emit()
+
+
+func set_lamps() -&gt; void:
+	for lamp in get_tree().get_nodes_in_group("lamps"):
+		lamp.visible = night
+
+
+func clock() -&gt; String:
+	return "%02d:%02d" % [int(hour), int(fmod(hour, 1.0) * 60.0)]
+
+
+func make_stars() -&gt; ImageTexture:
+	var image := Image.create_empty(2048, 1024, false, Image.FORMAT_RGBA8)
+	for i in 1800:
+		# asin spreads the stars evenly, or too many would sit at the top.
+		var y := int((asin(randf_range(-1.0, 1.0)) / PI + 0.5) * 1023.0)
+		image.set_pixel(randi() % 2048, y, Color(1, 1, 1, randf_range(0.2, 1.0)))
+	return ImageTexture.create_from_image(image)</pre>
+<h2>2. Put it in your scene</h2><ol><li>Add a Node3D to your 3D scene and call it <b>DayNight</b>. Put the script on it.</li><li>Take out your own WorldEnvironment and your own sun, if you have them. The script makes both.</li><li>In the Inspector, set <b>Hour</b> to the time your game starts, and <b>Minutes Per Day</b> to how long a day takes. With 4, a whole day and night is over in four minutes.</li></ol>
+<h2>3. Lamps that go on at night</h2><p>Click on a light, open the <b>Node</b> tab beside the Inspector, choose <b>Groups</b> and add the group <code>lamps</code>. Every light in that group is on at night and off in the day.</p>
+<h2>4. Use the time in your game</h2><p>You can read and change <code>hour</code> at any time. When it gets dark or light, the script sends a signal one time. This is the script of our example, with a clock on the screen:</p>
+<pre>extends Node3D
+# Shows the clock. Hold the right arrow key to make the time run faster.
+
+@onready var time := $DayNight
+@onready var words: Label = $Screen/Clock
+
+
+func _ready() -&gt; void:
+	time.night_started.connect(func() -&gt; void: print("The lamps go on"))
+	time.day_started.connect(func() -&gt; void: print("Good morning"))
+
+
+func _process(delta: float) -&gt; void:
+	if Input.is_action_pressed("ui_right"):
+		time.hour += delta * 3.0
+	words.text = time.clock()</pre>
+<h2>How it works</h2><ul><li>The hour is turned into an angle. At 6 the sun is at the edge of the world, at 12 at its highest point, at 18 at the other edge. The moon is always on the other side.</li><li><code>sun.basis.z.y</code> says how high the sun is, from -1 to 1. All colors come from this one number.</li><li><code>smoothstep</code> makes soft changes. The sun gets weaker before it goes down, so its light never jumps.</li><li>The stars are 1800 white points that the script draws into an empty picture. The sky shows them with <code>sky_cover</code>, and they fade out in the morning.</li><li><code>PROCESS_MODE_REALTIME</code> is for a sky that changes all the time. It needs the radiance size 256.</li></ul>
+<h2>Good to know</h2><ul><li>A lamp that is on all the time does not need the group.</li><li>If your player saves the game, save <code>hour</code> too. See <a href="/guides/godot-save-game/">how to save and load a game</a>.</li><li>It works with Forward+ and with Compatibility. In Compatibility the lamps look brighter, so give them less energy there.</li></ul>
+<h2>Want clouds or planets in the sky?</h2><p>This sky is drawn with colors only. For a sky with real shapes, use a 360 picture. The <a href="/skies/">sky pack</a> has 32 of them, and here is <a href="/guides/godot-sky/">how to add a 360 sky</a>.</p>
+<h2>The house and the trees</h2><p>All models in the picture are in our <a href="https://github.com/samautogear-commits/free-game-assets">free samples</a>. The <a href="/town-models/">town pack</a> has 76 of them, with more houses, shops, cars and roads.</p>
+<h2>More for your game</h2><p><a href="https://lanternrocket.itch.io/64-game-surfaces">Game Maker Tools</a>: the sky maker, texture maker and sound maker with big sizes, for use without internet, together with 64 finished surfaces. $3.99 for everything. See also our <a href="/game-assets/">other packs</a>.</p><p><a href="/guides/">All guides</a> · <a href="https://github.com/samautogear-commits/godot-4-examples">All examples as one free Godot project</a></p><p>These guides were written with the help of AI. The code was run in Godot 4.8 before we put it here.</p><script>for(const p of document.querySelectorAll(".g pre")){const b=document.createElement("button");b.className="cp";b.textContent="Copy the script";b.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);b.textContent="Copied"}catch(e){getSelection().selectAllChildren(p);b.textContent="Selected. Press Ctrl+C"}};p.before(b)}</script></div></main><footer>Free games made with the help of AI. <a href="/about.html">About</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/licenses/">Licenses</a> · <a href="/accessibility/">Accessibility</a></footer><script src="/ads.js"></script><script src="/tip.js?7"></script><script src="/world.js?8"></script></body></html>
