@@ -39,7 +39,7 @@ const DOORS = [
   }
   let box = document.getElementById('doors');
   if (!box) { const s = el('section', '', 'position:relative;z-index:1;max-width:960px;margin:0 auto;padding:20px 18px'); s.append(el('h2', 'Every way in', 'margin:0 0 10px'), box = el('div', '', '')); put(s); }
-  box.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:26px';
+  box.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:26px';
   for (const [name, ...links] of DOORS) {
     const d = el('div', '', ''); d.append(el('h3', name, 'margin:0 0 4px;font-size:21px'));
     for (const [text, href] of links) { const a = el('a', text, 'display:block;padding:5px 0'); a.href = href; if (/^http/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } d.append(a); }
