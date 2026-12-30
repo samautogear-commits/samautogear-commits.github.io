@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How to make a moving platform and a lift in Godot 4</title><meta name="description" content="Moving platforms for Godot 4 in 3D: AnimatableBody3D goes from stop to stop, starts and stops softly and carries the player. The same script makes a lift. Tested in Godot 4.8."><link rel="canonical" href="https://samautogear-commits.github.io/guides/godot-moving-platform/"><meta property="og:title" content="How to make a moving platform and a lift in Godot 4"><meta property="og:description" content="Moving platforms for Godot 4 in 3D: AnimatableBody3D goes from stop to stop, starts and stops softly and carries the player. The same script makes a lift. Tested in Godot 4.8."><meta property="og:image" content="https://samautogear-commits.github.io/guides/godot-moving-platform/platform.jpg"><meta name="google-adsense-account" content="ca-pub-6605010417006486"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 9 9%22><circle cx=%224.5%22 cy=%224.5%22 r=%224.5%22 fill=%22%23ffc857%22/></svg>"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/sky.css"><style>#world{display:none!important}.sky{min-height:0!important;height:auto!important;padding-top:30px;padding-bottom:16px}.g img{width:100%;height:auto;border-radius:12px;display:block;margin:18px 0}.g pre{background:#0a1512;border-radius:12px;padding:18px;overflow-x:auto;font:15px/1.5 Consolas,monospace;tab-size:4}.g code{font-family:Consolas,monospace;overflow-wrap:anywhere}.g li{margin:7px 0}.g .cp{font:inherit;font-weight:700;padding:9px 15px;border-radius:10px;cursor:pointer;border:2px solid #ffc857;background:transparent;color:inherit}</style><style id="a11y">@media(max-width:260px){h1,h2,h3,p,a{overflow-wrap:anywhere}h1{font-size:30px!important}h2{font-size:25px!important}.stop .in{min-width:0;max-width:100%}.all{grid-template-columns:minmax(0,1fr)!important}}.skip{position:absolute;left:-9999px;top:0;z-index:99999;background:#fff;color:#000;padding:12px 18px;font:700 18px/1.3 sans-serif}.skip:focus{left:8px;top:8px}:focus-visible{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 7px #000!important}#main:focus{outline:0!important;box-shadow:none!important}.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}footer a{display:inline-block;padding:4px 2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body><a class="skip" href="#main">Skip to the main part</a><header><a href="/">Lantern &amp; Rocket</a><a href="/#skyfall">Skyfall Frontier</a><a href="/#space">Galactic Overrun</a><a href="/#drakvarn">Drakvarn</a><a href="/#films">Films</a><a href="/#everywhere">All links</a><a href="/download/">Downloads</a><a href="/get-a-game/">Get a game</a></header><div class="sky" data-view="space" data-spin="space"><canvas id="world" aria-hidden="true"></canvas><div class="words"><h1>How to make a moving platform and a lift in Godot 4</h1>
+<p>The platform is an <b>AnimatableBody3D</b>. It goes from stop to stop, starts and stops softly, and carries the player along. One tick in the Inspector turns it into a <b>lift</b> that waits for the player.</p></div></div><main class="read"><span id="main" tabindex="-1"></span><div class="g">
+<img src="platform.jpg" width="1120" height="630" alt="A low poly man in a red shirt rides a yellow moving platform beside a mossy stone wall, with two more yellow platforms and pine trees behind">
+<h2>1. Build the platform</h2><ol><li>Make a new scene with an <b>AnimatableBody3D</b> called <b>Platform</b>. Leave <b>Sync to Physics</b> on in the Inspector.</li><li>Add your platform model. For a test, a <b>MeshInstance3D</b> with a <b>BoxMesh</b> of 2 x 0.3 x 2 meters is enough.</li><li>Add a <b>CollisionShape3D</b> with a <b>BoxShape3D</b> of the same size.</li></ol>
+<h2>2. The script</h2><p>Save this as <code>moving_platform.gd</code> and put it on Platform.</p>
+<pre>extends AnimatableBody3D
+# A platform that moves from stop to stop and carries whoever stands on it.
+# With Needs Player on, it is a lift: it goes when the player steps on, and comes back when they are gone.
+# Node tree: Platform (this script) &gt; the model, CollisionShape3D, Top (Area3D, only for the lift)
+
+signal arrived(stop: int)
+
+@export var stops: Array[Vector3] = [Vector3.ZERO, Vector3(0, 3, 0)]  # seen from where the platform stands
+@export var speed := 2.0  # meters in a second
+@export var wait := 1.5  # seconds at every stop
+@export var needs_player := false
+
+var home: Vector3
+var stop := 0  # the stop where it is, or where it is going
+var from: Vector3
+var to: Vector3
+var seconds := 0.0  # how long this trip takes. 0 means that it stands still
+var time := 0.0
+var pause := 0.0
+var rider: Node3D
+var ride_done := false
+
+
+func _ready() -&gt; void:
+	home = global_position
+	from = home + stops[0]
+	to = from
+	pause = wait
+	if needs_player:
+		$Top.body_entered.connect(_on_top_entered)
+		$Top.body_exited.connect(_on_top_exited)
+
+
+func _physics_process(delta: float) -&gt; void:
+	if seconds &gt; 0.0:
+		time = minf(time + delta, seconds)
+		# smoothstep starts slowly and stops slowly
+		global_position = from.lerp(to, smoothstep(0.0, 1.0, time / seconds))
+		if time == seconds:
+			seconds = 0.0
+			pause = wait
+			ride_done = true
+			arrived.emit(stop)
+	elif pause &gt; 0.0:
+		pause -= delta
+	elif not needs_player:
+		go_to((stop + 1) % stops.size())
+	elif rider and not ride_done:
+		go_to((stop + 1) % stops.size())
+	elif not rider and stop != 0:
+		go_to(0)
+
+
+func go_to(number: int) -&gt; void:
+	from = to
+	to = home + stops[number]
+	stop = number
+	time = 0.0
+	seconds = from.distance_to(to) / speed
+
+
+func _on_top_entered(body: Node3D) -&gt; void:
+	if body.is_in_group("player"):
+		rider = body
+		ride_done = false
+		if seconds == 0.0:
+			pause = 0.4  # a short moment before it starts
+
+
+func _on_top_exited(body: Node3D) -&gt; void:
+	if body == rider:
+		rider = null
+		pause = wait</pre>
+<h2>3. Set the stops</h2><p>Click on the platform and open <b>Stops</b> in the Inspector. Every stop is counted from the place where the platform stands. <code>(0, 0, 0)</code> is the start, <code>(0, 3, 0)</code> is 3 meters higher, and <code>(4, 0, 0)</code> is 4 meters to the side. Three or more stops work too. After the last one it goes back to the first.</p>
+<h2>4. Make it a lift</h2><ol><li>Add an <b>Area3D</b> called <b>Top</b> to Platform, with a box of 1.6 x 1 x 1.6 meters that stands on the platform.</li><li>Click on your player, open the <b>Node</b> tab beside the Inspector, then <b>Groups</b>, and add the group <code>player</code>.</li><li>Tick <b>Needs Player</b> on the platform.</li></ol><p>Now it goes when the player steps on. When they are gone, it comes back to the first stop and waits there.</p>
+<h2>5. Try it</h2><p>Your player must be a <b>CharacterBody3D</b> that uses <code>move_and_slide()</code>. It then moves with the platform by itself, and you need no extra code. Press F6 and step on.</p>
+<h2>How it works</h2><ul><li>The move happens in <code>_physics_process</code>. In <code>_process</code> the player would shake on the platform.</li><li><code>smoothstep</code> turns an even move into one with a soft start and a soft stop.</li><li>The script keeps <code>from</code> and <code>to</code> by itself and does not read its own position. With Sync to Physics on, the position you read can be one step old.</li><li>The signal <code>arrived</code> tells you the number of the stop. Use it to <a href="/guides/godot-doors/">open a door</a> or to play a sound.</li></ul>
+<h2>If something is wrong</h2><ul><li><b>The player slides off.</b> The platform is a StaticBody3D, or the player does not use <code>move_and_slide()</code>.</li><li><b>The player hops while the lift goes down.</b> Make <b>Floor &gt; Snap Length</b> of the player bigger, for example 0.3.</li><li><b>The player cannot step on the lift.</b> A CharacterBody3D does not climb steps. Sink the platform into the floor, so that only 2 centimeters stand out, as in our example.</li><li><b>The lift does not start.</b> The player is not in the group <code>player</code>, or the <b>Collision Mask</b> of Top does not have the layer of the player.</li></ul>
+<h2>Next steps</h2><p>Put <a href="/guides/godot-coins/">coins</a> on the way, so that there is a reason to ride. The player and the camera are from <a href="/guides/godot-third-person-camera/">the third person camera guide</a>.</p>
+<h2>Things to stand on</h2><p>Our <a href="/dungeon/">dungeon pack</a> has 85 models for walls, floors, stairs and gates, and the <a href="/game-assets/">other packs</a> have trees, rocks and sounds for a whole level.</p>
+<h2>More for your game</h2><p><a href="https://lanternrocket.itch.io/64-game-surfaces">Game Maker Tools</a>: the sky maker, texture maker and sound maker with big sizes, for use without internet, together with 64 finished surfaces. $3.99 for everything. See also our <a href="/game-assets/">other packs</a>.</p><p><a href="/guides/">All guides</a> · <a href="https://github.com/samautogear-commits/godot-4-examples">All examples as one free Godot project</a></p><p>These guides were written with the help of AI. The code was run in Godot 4.8 before we put it here.</p><script>for(const p of document.querySelectorAll(".g pre")){const b=document.createElement("button");b.className="cp";b.textContent="Copy the script";b.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);b.textContent="Copied"}catch(e){getSelection().selectAllChildren(p);b.textContent="Selected. Press Ctrl+C"}};p.before(b)}</script></div></main><footer>Free games made with the help of AI. <a href="/about.html">About</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/licenses/">Licenses</a> · <a href="/accessibility/">Accessibility</a></footer><script src="/ads.js"></script><script src="/tip.js?7"></script><script src="/world.js?8"></script></body></html>
