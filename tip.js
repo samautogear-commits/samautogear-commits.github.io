@@ -19,7 +19,7 @@ const DOORS = [
   if (/^https:\/\/(www\.)?paypal\.(me|com)\//i.test(TIP_LINK)) add(TIP_LINK, 'Send a tip with PayPal');
   // The message to the players, on every page about the games
   if (!/^\/(sounds|sound-maker|texture-maker|sky-maker|guides|fantasy-sounds|surfaces|skies|effects|nature|dungeon|game-assets|space-models|town-models|home-models|game-icons|game-menus|food-models|animated-animals|animated-people|small-shop-websites|privacy|terms|licenses|accessibility|get-a-game|download|shirts|hats|socks|shoes)/.test(location.pathname) && !document.getElementById('note')) {
-    const s = el('section', '', 'position:relative;z-index:1;background:#3c3f45;color:#f4eedd;border-radius:16px;max-width:960px;margin:34px auto 10px;padding:26px 18px;text-align:center;border:2px solid #ffc857'), r = el('p', '', 'display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:16px 0');
+    const s = el('section', '', 'position:relative;z-index:1;background:#12241f;color:#f4eedd;border-radius:16px;max-width:960px;margin:34px auto 10px;padding:26px 18px;text-align:center;border:2px solid #ffc857'), r = el('p', '', 'display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:16px 0');
     s.id = 'note';
     const p = (t) => el('p', t, 'margin:8px auto;max-width:640px');
     {

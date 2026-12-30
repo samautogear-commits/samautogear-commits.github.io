@@ -13,7 +13,7 @@ export async function connect(cfg) {
     async fresh() { await auth.currentUser.reload(); await auth.currentUser.getIdToken(true); return look(auth.currentUser); },
     async news(me, on) { await D.updateDoc(mine(), { news: on }); },
     posts: (n, f, bad) => D.onSnapshot(D.query(D.collection(db, 'posts'), D.orderBy('at', 'desc'), D.limit(n)), (s) => f(s.docs.map((d) => { const x = d.data({ serverTimestamps: 'estimate' }); return { id: d.id, uid: x.uid, name: x.name, game: x.game, text: x.text, at: x.at?.toDate() || new Date() }; })), bad),
-    async post(me, game, text) { const b = D.writeBatch(db), t = D.serverTimestamp(); b.update(mine(), { last: t }); b.set(D.doc(D.collection(db, 'posts')), { uid: me.uid, name: me.name, game, text, at: t }); await b.commit(); },
+    async post(me, game, text) { const b = D.writeBatch(db), t = D.serverTimestamp(), p = D.doc(D.collection(db, 'posts')); b.update(mine(), { last: t, post: p.id }); b.set(p, { uid: me.uid, name: me.name, game, text, at: t }); await b.commit(); },
     remove: (id) => D.deleteDoc(D.doc(db, 'posts', id)), report: (me, id) => D.setDoc(D.doc(db, 'reports', me.uid + '_' + id), { post: id, uid: me.uid, at: D.serverTimestamp() }),
     async gone(me, pass) { const u = auth.currentUser; await A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, pass)); for (;;) { const s = await D.getDocs(D.query(D.collection(db, 'posts'), D.where('uid', '==', u.uid), D.limit(100))); if (s.empty) break; for (const d of s.docs) await D.deleteDoc(d.ref); } await D.deleteDoc(mine()); await A.deleteUser(u); },
   };

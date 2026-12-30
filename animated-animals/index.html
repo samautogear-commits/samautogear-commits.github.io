@@ -7,7 +7,7 @@
 <p id="who" style="display:flex;flex-wrap:wrap;gap:8px"></p><p id="how" style="display:flex;flex-wrap:wrap;gap:8px"></p></div>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 <script>(function(){var A={Fox:['Fox',0],Cow:['Cow',0],Dog_Small:['Dog',0],Duck:['Duck',1]},v=document.getElementById('mv'),w=document.getElementById('who'),h=document.getElementById('how'),a='Fox',m='Walk';
-function b(p,t,on,f){var e=document.createElement('button');e.type='button';e.textContent=t;e.setAttribute('aria-pressed',on);e.style.cssText='font:inherit;font-weight:700;padding:10px 18px;border-radius:10px;cursor:pointer;border:2px solid #ffc857;color:'+(on?'#2e3035':'inherit')+';background:'+(on?'#ffc857':'transparent');e.onclick=f;p.appendChild(e)}
+function b(p,t,on,f){var e=document.createElement('button');e.type='button';e.textContent=t;e.setAttribute('aria-pressed',on);e.style.cssText='font:inherit;font-weight:700;padding:10px 18px;border-radius:10px;cursor:pointer;border:2px solid #ffc857;color:'+(on?'#11131e':'inherit')+';background:'+(on?'#ffc857':'transparent');e.onclick=f;p.appendChild(e)}
 function d(){w.textContent=h.textContent='';Object.keys(A).forEach(function(k){b(w,A[k][0],k==a,function(){a=k;if(M().indexOf(m)<0)m='Walk';v.src=k+'.glb';v.alt='A low poly '+A[k][0].toLowerCase()+' that moves';v.animationName=m;d()})});M().forEach(function(x){b(h,x,x==m,function(){m=x;v.animationName=x;d()})})}
 function M(){return A[a][1]?['Idle','Walk','Eat','Fly']:['Idle','Walk','Run','Eat']}d()})()</script>
 <p><img src="savanna.jpg" alt="Elephant, giraffe, lion, tiger, zebra and more on a dry plain" loading="lazy" style="width:100%;height:auto;display:block"></p>

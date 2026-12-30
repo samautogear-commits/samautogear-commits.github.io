@@ -10,7 +10,7 @@ service cloud.firestore {
       allow get: if request.auth != null && (me() == uid || boss());
       allow list: if boss();
       allow create, update: if request.auth != null && me() == uid
-        && request.resource.data.keys().hasOnly(['name', 'email', 'news', 'at', 'last'])
+        && request.resource.data.keys().hasOnly(['name', 'email', 'news', 'at', 'last', 'post'])
         && request.resource.data.keys().hasAll(['name', 'email', 'news'])
         && name(request.resource.data.name) && request.resource.data.news is bool
         && request.resource.data.email == request.auth.token.email
@@ -28,7 +28,7 @@ service cloud.firestore {
         && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 600
         && request.resource.data.game is string && request.resource.data.game.size() <= 40
         && request.resource.data.name == getAfter(/databases/$(db)/documents/users/$(me())).data.name
-        && getAfter(/databases/$(db)/documents/users/$(me())).data.last == request.time
+        && getAfter(/databases/$(db)/documents/users/$(me())).data.last == request.time && getAfter(/databases/$(db)/documents/users/$(me())).data.post == id
         && (!('last' in get(/databases/$(db)/documents/users/$(me())).data)
             || get(/databases/$(db)/documents/users/$(me())).data.last < request.time - duration.value(20, 's'));
       allow delete: if (request.auth != null && resource.data.uid == me()) || boss();
