@@ -21,7 +21,7 @@ for my $h (@g) {
   my $hint = e $h->{hint};
   $stops .= qq(<section class="stop" id="$h->{id}"><div class="toy" data-toy="$h->{id}" role="button" tabindex="0" aria-label="$hint"><span class="hint">$hint</span></div><div class="in"><h2>@{[e $h->{name}]}</h2><p>@{[e $h->{line}]}</p><p class="row">$r</p>$m</div></section>\n);
 }
-my @prog = (['Read It Big','read-it-big'],['Who Sits Where','who-sits-where'],['Job Ticket','job-ticket'],['Label Bench','label-bench'],['Cut Once Plan','cut-planner'],['Puzzle Bench','puzzle-bench'],['Picture Day','picture-day'],['Photo Shelf','photo-shelf'],['Next Service','next-service'],['Bought and Sold','bought-and-sold'],['Stream Screens','stream-screens'],['Curtain Order','curtain-order']);
+my @prog = (['Read It Big','read-it-big'],['Who Sits Where','who-sits-where'],['Job Ticket','job-ticket'],['Label Bench','label-bench'],['Cut Once Plan','cut-planner'],['Puzzle Bench','puzzle-bench'],['Picture Day','picture-day'],['Photo Shelf','photo-shelf'],['Next Service','next-service'],['Bought and Sold','bought-and-sold'],['Stream Screens','stream-screens'],['Curtain Order','curtain-order'],['Shift Bench','shift-bench']);
 my @drop = (
   ['Small programs', '#2f8fc4', ['All programs','/programs/'], map { [$_->[0], "/programs/$_->[1]/"] } @prog],
   ['Things to wear', '#d2432f', ['T-shirts','/shirts/'],['Hats','/hats/'],['Socks','/socks/'],['Shoes','/shoes/']],
