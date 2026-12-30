@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me() { return request.auth.uid; }
+    function real() { return request.auth != null && request.auth.token.email_verified == true; }
+    function boss() { return request.auth != null && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
+    function name(n) { return n is string && n.size() >= 2 && n.size() <= 24; }
+    // name, email and the wish for news: only the owner and the boss can see them
+    match /users/{uid} {
+      allow get: if request.auth != null && (me() == uid || boss());
+      allow list: if boss();
+      allow create, update: if request.auth != null && me() == uid
+        && request.resource.data.keys().hasOnly(['name', 'email', 'news', 'at', 'last'])
+        && request.resource.data.keys().hasAll(['name', 'email', 'news'])
+        && name(request.resource.data.name) && request.resource.data.news is bool
+        && request.resource.data.email == request.auth.token.email
+        && (!('last' in request.resource.data) || request.resource.data.last == request.time
+            || (resource != null && 'last' in resource.data && request.resource.data.last == resource.data.last))
+        && !(resource != null && 'last' in resource.data && !('last' in request.resource.data));
+      allow delete: if request.auth != null && (me() == uid || boss());
+    }
+    // everybody may read. Writing needs a checked email, the own name, and 20 seconds between two posts
+    match /posts/{id} {
+      allow read: if true;
+      allow create: if real()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'game', 'text', 'at'])
+        && request.resource.data.uid == me() && request.resource.data.at == request.time
+        && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 600
+        && request.resource.data.game is string && request.resource.data.game.size() <= 40
+        && request.resource.data.name == getAfter(/databases/$(db)/documents/users/$(me())).data.name
+        && getAfter(/databases/$(db)/documents/users/$(me())).data.last == request.time
+        && (!('last' in get(/databases/$(db)/documents/users/$(me())).data)
+            || get(/databases/$(db)/documents/users/$(me())).data.last < request.time - duration.value(20, 's'));
+      allow delete: if (request.auth != null && resource.data.uid == me()) || boss();
+    }
+    match /reports/{id} {
+      allow create: if real() && id == me() + '_' + request.resource.data.post
+        && request.resource.data.keys().hasOnly(['post', 'uid', 'at']) && request.resource.data.uid == me()
+        && request.resource.data.at == request.time && request.resource.data.post is string && request.resource.data.post.size() < 60;
+      allow read, delete: if boss();
+    }
+    match /admins/{uid} { allow get: if request.auth != null && me() == uid; }
+  }
+}

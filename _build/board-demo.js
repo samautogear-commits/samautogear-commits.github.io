@@ -1,0 +1,4 @@
+// A pretend store, only for tests on this computer (127.0.0.1/?demo). Nothing is saved.
+export const demo = () => { let u = null, f, L = [], sub; const send = () => f?.([...L]); return {
+  user() {}, async join(e, p, name, news) { return u = { uid: 'a', email: e, checked: false, name, news }; }, async enter(e, p) { if (p !== 'test-only-pass') throw { code: 'auth/invalid-credential' }; return u = { uid: 'a', email: e, checked: true, name: 'Tester', news: false }; }, async leave() { u = null; }, async forgot() {}, async again() {}, async fresh() { return u = { ...u, checked: true }; }, async news() {},
+  posts(n, g) { f = g; setTimeout(send); return () => {}; }, async post(me, game, text) { L.unshift({ id: String(Math.random()), uid: me.uid, name: me.name, game, text, at: new Date() }); send(); }, async remove(id) { L = L.filter((p) => p.id !== id); send(); }, async report() {}, async gone() { L = []; u = null; send(); } }; };

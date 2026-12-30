@@ -1,0 +1,41 @@
+# id|name|line|play|about|download|youtube|pictures|color|what happens when you tap
+muck-and-thunder|Muck and Thunder|Big trucks, bigger jumps and one very sleepy mountain.|=|=||IMVs0Y-Fjec|=|#5fae3c|Tap the truck. It jumps.
+stormpost|Stormpost|A motorcycle, an island and a bag full of mail. Eleven story missions, then the whole island is yours.|=|=|=|1HyzuSIT4CM|/stormpost.jpg|#d2432f|Tap the bike. The mail flies.
+castle|Castle Arena|One knight, one castle, wave after wave. Pick a new power after every wave.|/castle-arena-web/play.html|/castle-arena-web/||QOK4tOcsEkw|/castle.jpg|#b03a48|Tap the knight. He swings his sword.
+skyfall|Skyfall Frontier|A planet broke apart, and its people live on the floating pieces.|/skyfall-frontier-web/play.html|/skyfall-frontier-web/|/download/skyfall-frontier/|FLQv60Idq2A|/sky-1.jpg|#2f8fc4|Tap the planet. It breaks apart.
+space|Galactic Overrun|Walk, drive and fly in big battles between two sides.|/space-wars-web/play.html|/space-wars-web/|/download/galactic-overrun/|QHR6TDM1GVQ|/space-1.jpg|#3f6fd1|Tap the star fighter. It shoots.
+drakvarn|Drakvarn|Make your own hero, explore towns, caves and castles, and choose how the story ends.|/drakvarn-web/play.html|/drakvarn-web/|/download/drakvarn/|Dqp7m1tPKBI|/drak-1.jpg|#b5532a|Tap the dragon. It breathes fire.
+earth|Earth Streets|Walk, drive and fly on the whole real Earth. The streets come from real maps.|/earth-streets-web/play.html|/earth-streets/|/download/earth-streets/|PxQgEpD9HA0|/earth-streets/1.jpg|#2e8b6f|Tap the Earth. It spins fast.
+harbor|Little Harbor Light|A calm little game. You move the light, and lost ships follow it home.|/little-harbor-light/play.html|/little-harbor-light/|/download/little-harbor-light/|hALhPzIdJms|/little-harbor-light/1.jpg|#c98a2b|Tap the lighthouse. The light races around.
+brinewake|Brinewake|A small salvage boat, a harpoon, a cannon, and something huge under the waves.|=|=|||=|#2f7f8f|Tap the water. Something comes up.
+glimmerglobe|Glimmerglobe|Roll a glass ball with a small traveler inside across gardens in the sky.|=|=|||=|#c9742f|Tap the ball. It rolls and sparkles.
+the-long-noon|The Long Noon|Your gun shoots sunlight, and the light bounces off mirrors.|=|=|||=|#c79a1e|Tap it. The light bounces.
+stormletter|Stormletter|Swing, dive and soar over a sea of clouds, and land on a flying machine as long as a village.|=|=|||=|#8a5a3a|Tap the iron fish. Lightning.
+loudlight|Loudlight|A bright arena shooter where nobody gets hurt: you pop, you glow, you come back.|=|=|||=|#2aa7b8|Tap the bubble. Pop!
+tidewheel-karts|Tidewheel Karts|Race seven rivals on six bright tracks that change while you drive.|=|=|||=|#d6493a|Tap the kart. Boost!
+grumblefall|Grumblefall|One lamplighter against hundreds of Grumbles. Your tools fight by themselves.|=|=|||=|#6aa23a|Tap the lamp. The Grumbles fly.
+hairpin-summer|Hairpin Summer|Slide a small, happy car down mountain roads, and save your grandpa's garage.|=|=|||=|#d9503c|Tap the car. It slides around.
+skyhitch|Skyhitch|Swing on a rope of light and deliver the letters nobody else can reach.|=|=|||=|#c25b34|Tap the courier. Big swing.
+static-hollow|Static Hollow|Your gun is a radio. Every machine in the valley hums on a channel.|=|=|||=|#2f9d7d|Tap the radio. Find the channel.
+needle-and-roar|Needle and Roar|You are as tall as a thumb, and something is eating the grass.|=|=|||=|#7c8f2a|Tap the beetle. Snap!
+last-water-out|Last Water Out|The fires in the valley are alive. Put them out and find out what they want.|=|=|||=|#d8622a|Tap the fire. Put it out.
+the-sleepwalking-hills|The Sleepwalking Hills|The hills are giants, and they are walking in their sleep. Wake them gently.|=|=|||=|#5f8a5a|Tap the giant. It wakes up.
+wet-paint-ridge|Wet Paint Ridge|Ride a trail bike over eight wild mountains and follow the wet yellow paint.|=|=|||=|#d3a51c|Tap the bike. Wheelie!
+rustbloom-valley|Rustbloom Valley|One big wrench, one small robot, and a valley full of runaway machines.|=|=|||=|#4aa38f|Tap the robot. It dances.
+sunvault|Sunvault|A greenhouse in orbit has gone dark. Turn the mirrors and bring back the sunlight.|=|=|||=|#b8893a|Tap the mirror. The plant wakes up.
+breakwater-salvage|Breakwater Salvage|A storm tore the cargo loose. Take a small tug boat out and pull it home.|=|=|||=|#3a8f9a|Tap the tug. Toot!
+yard-zero|Yard Zero|Security drones have taken the yards. Clear three of them and corner the Overseer.|=|=|||=|#a35a3a|Tap the drone. Shoot it down.
+cold-signal|Cold Signal|The relay on an ice moon has gone quiet. Fight through and get the signal out.|=|=|||=|#4a86b5|Tap the dish. Send the signal.
+the-bell-below|The Bell Below|The sea took the abbey. The bell never stopped calling.|=|=|||=|#3f7480|Tap the bell. It rings.
+cinder-run|Cinder Run|A dirt bike, a volcano quarry and a clock.|=|=|||=|#c4472b|Tap the volcano. Boom.
+cycle-stuff|Cycle Stuff|Close up the motorcycle shop, then ride home.|=|=|||=|#d9722b|Tap the helmet. The visor opens.
+cycle-stuff-after-hours|Cycle Stuff: After Hours|One closing shift in a motorcycle shop, and a strange way home.|=|=|||/cycle-stuff-after-hours/1.jpg|#8f6a4a|Tap the wheel. Sparks!
+tiny-frontier|Tiny Frontier|A tiny block world. Dig, build and wander.|=|=|||/tiny-frontier/1.jpg|#5a9a3f|Tap the blocks. They jump.
+infinity|INFINITY|One hero, many worlds. Castles, dragons, cities and space battles in one big game.|/infinity-web/play.html|/infinity/|=||=|#7a6fd0|Tap the loop. Full speed.
+oil-to-agartha|Oil to Agartha|Steal all the oil in the Earth. You start with a spoon. Some swear words and rude jokes.|/oil-to-agartha-web/|=|=||=|#c08a1f|Tap the pump. Gusher!
+pine-needle-heist|Pine Needle Heist|It is Christmas night. Pick all 36,000 needles off the tree while nobody is looking.|=|=|=||=|#3f8a4f|Tap the tree. The needles fall.
+sandal-summit|Sandal Summit 3D|A silly race up a mountain for two people.|=|=|=||=|#a07a4a|Tap the sandal. It flies.
+dreadspire|Dreadspire|The Forgotten Keep. An old style castle adventure. Find out what sleeps below.|=|=|=||/dreadspire/1.jpg|#7a4a9a|Tap the tower. Bats!
+veyr-atrium|Veyr Atrium|A science fiction adventure with ten worlds, a big ship and three endings.||=|=||=|#8a4fd0|Tap the helmet. The crack opens.
+till-they-find-you|Till They Find You|A horror game on an alien ship. You cannot win. You can only run. For adults.||=|=|GSDhONAh3wg|=|#4a6a7a|Tap the door. If you dare.
+somebody-else|Somebody Else|You are a mind without a body, so you borrow other people's. Shooting and creepy rooms.||https://github.com/samautogear-commits/somebody-else|https://github.com/samautogear-commits/somebody-else/releases/latest||/front/somebody-1.jpg,/front/somebody-2.jpg|#2f9a5a|Tap them. The mind jumps over.
