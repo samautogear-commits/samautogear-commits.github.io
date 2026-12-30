@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How to make a three.js game work on the iPhone</title><meta name="description" content="One small three.js game that works with fingers in Safari: a stick for the left thumb, looking with the right thumb, a jump button, sound that starts, no zoom, and full screen from the Home Screen."><link rel="canonical" href="https://samautogear-commits.github.io/guides/browser-game-iphone/"><meta property="og:title" content="How to make a three.js game work on the iPhone"><meta property="og:description" content="One small three.js game that works with fingers in Safari: a stick for the left thumb, looking with the right thumb, a jump button, sound that starts, no zoom, and full screen from the Home Screen."><meta property="og:image" content="https://samautogear-commits.github.io/guides/browser-game-iphone/iphone.jpg"><meta name="google-adsense-account" content="ca-pub-6605010417006486"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 9 9%22><circle cx=%224.5%22 cy=%224.5%22 r=%224.5%22 fill=%22%23ffc857%22/></svg>"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/sky.css"><style>#world{display:none!important}.sky{min-height:0!important;height:auto!important;padding-top:30px;padding-bottom:16px}.g img{width:100%;height:auto;border-radius:12px;display:block;margin:18px 0}.g pre{background:#0a1512;border-radius:12px;padding:18px;overflow-x:auto;font:15px/1.5 Consolas,monospace;tab-size:4}.g code{font-family:Consolas,monospace;overflow-wrap:anywhere}.g li{margin:7px 0}.g .cp{font:inherit;font-weight:700;padding:9px 15px;border-radius:10px;cursor:pointer;border:2px solid #ffc857;background:transparent;color:inherit}</style><style id="a11y">@media(max-width:260px){h1,h2,h3,p,a{overflow-wrap:anywhere}h1{font-size:30px!important}h2{font-size:25px!important}.stop .in{min-width:0;max-width:100%}.all{grid-template-columns:minmax(0,1fr)!important}}.skip{position:absolute;left:-9999px;top:0;z-index:99999;background:#fff;color:#000;padding:12px 18px;font:700 18px/1.3 sans-serif}.skip:focus{left:8px;top:8px}:focus-visible{outline:3px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 7px #000!important}#main:focus{outline:0!important;box-shadow:none!important}.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}footer a{display:inline-block;padding:4px 2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body><a class="skip" href="#main">Skip to the main part</a><header><a href="/">Lantern &amp; Rocket</a><a href="/#skyfall">Skyfall Frontier</a><a href="/#space">Galactic Overrun</a><a href="/#drakvarn">Drakvarn</a><a href="/#films">Films</a><a href="/#everywhere">All links</a><a href="/download/">Downloads</a><a href="/get-a-game/">Get a game</a></header><div class="sky" data-view="space" data-spin="space"><canvas id="world" aria-hidden="true"></canvas><div class="words"><h1>How to make a three.js game work on the iPhone</h1>
+<p>A browser game that runs well on a computer often fails on a phone: no sound, a page that zooms, buttons under the round corners. This small game has all of that solved in <b>one file</b>. Copy it, open it, and put your own game in.</p></div></div><main class="read"><span id="main" tabindex="-1"></span><div class="g">
+<img src="iphone.jpg" width="1120" height="517" alt="A red figure on a green field between brown boxes, with a round Jump button at the lower right">
+<h2>1. The whole file</h2><p>Save this as <code>index.html</code> and put it on your website. It loads three.js from the internet, so there is nothing to install.</p>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;
+&lt;title&gt;My phone game&lt;/title&gt;
+&lt;meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"&gt;
+&lt;meta name="apple-mobile-web-app-capable" content="yes"&gt;
+&lt;meta name="mobile-web-app-capable" content="yes"&gt;
+&lt;meta name="apple-mobile-web-app-title" content="My game"&gt;
+&lt;style&gt;
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd0ea;overscroll-behavior:none}
+body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font:600 18px system-ui}
+canvas{position:fixed;inset:0;width:100%;height:100dvh;display:block}
+#jump{position:fixed;right:calc(28px + env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom));
+ width:84px;height:84px;border-radius:50%;border:2px solid #fff;background:#0006;color:#fff;font:inherit;touch-action:none}
+&lt;/style&gt;
+&lt;script type="importmap"&gt;{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}&lt;/script&gt;
+&lt;/head&gt;&lt;body&gt;&lt;canvas id="c"&gt;&lt;/canvas&gt;&lt;button id="jump"&gt;Jump&lt;/button&gt;
+&lt;script type="module"&gt;
+import * as THREE from 'three';
+
+// ---------- a small world ----------
+const canvas = document.querySelector('#c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9fd0ea);
+const camera = new THREE.PerspectiveCamera(60, 1, .1, 200);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x557744, 2));
+const sun = new THREE.DirectionalLight(0xfff0d0, 2); sun.position.set(5, 10, 4); scene.add(sun);
+const solid = (shape, color) =&gt; { const m = new THREE.Mesh(shape, new THREE.MeshStandardMaterial({ color })); scene.add(m); return m; };
+solid(new THREE.BoxGeometry(80, 1, 80), 0x6fa85a).position.y = -.5;
+for (let i = 0; i &lt; 40; i++) { const h = 1 + i % 4, a = i * 2.4, d = 6 + i * .7; solid(new THREE.BoxGeometry(1.5, h, 1.5), 0xc98b5a).position.set(Math.cos(a) * d, h / 2, Math.sin(a) * d); }
+const player = solid(new THREE.CapsuleGeometry(.4, 1), 0xd23b2f);
+
+// ---------- screen: wide, tall, and not too many pixels ----------
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.fov = w &lt; h ? 75 : 60; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+// ---------- fingers: left half walks, right half looks ----------
+const input = { x: 0, y: 0, yaw: 0, pitch: .35, jump: false };
+let walk = null, look = null;
+canvas.addEventListener('pointerdown', e =&gt; {
+  canvas.setPointerCapture(e.pointerId);
+  if (e.clientX &lt; innerWidth * .45 &amp;&amp; !walk) walk = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  else if (!look) look = { id: e.pointerId, x: e.clientX, y: e.clientY };
+});
+canvas.addEventListener('pointermove', e =&gt; {
+  if (walk?.id === e.pointerId) {
+    let x = (e.clientX - walk.x) / 55, y = (e.clientY - walk.y) / 55; const l = Math.max(1, Math.hypot(x, y));
+    input.x = x / l; input.y = y / l;
+  } else if (look?.id === e.pointerId) {
+    input.yaw -= (e.clientX - look.x) * .006; input.pitch = Math.min(1.2, Math.max(.05, input.pitch + (e.clientY - look.y) * .004));
+    look.x = e.clientX; look.y = e.clientY;
+  }
+});
+function letGo(e) {
+  if (walk?.id === e.pointerId) { walk = null; input.x = input.y = 0; }
+  if (look?.id === e.pointerId) look = null;
+}
+canvas.addEventListener('pointerup', letGo); canvas.addEventListener('pointercancel', letGo);
+document.querySelector('#jump').addEventListener('pointerdown', () =&gt; { input.jump = true; });
+for (const n of ['touchmove', 'gesturestart', 'dblclick']) document.addEventListener(n, e =&gt; e.preventDefault(), { passive: false });
+
+// ---------- sound: starts when a finger is lifted ----------
+let audio = null;
+function wakeSound() {
+  audio ??= new (window.AudioContext || window.webkitAudioContext)();
+  if (audio.state !== 'running') audio.resume();
+}
+for (const n of ['touchend', 'click', 'keydown']) addEventListener(n, wakeSound, true);
+function beep() {
+  if (audio?.state !== 'running') return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.frequency.setValueAtTime(280, t); o.frequency.exponentialRampToValueAtTime(560, t + .15);
+  g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + .2);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .2);
+}
+
+// ---------- the game ----------
+let up = 0, last = 0; player.position.y = .9;
+renderer.setAnimationLoop(now =&gt; {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const s = Math.sin(input.yaw), c = Math.cos(input.yaw), p = player.position;
+  p.x += (input.x * c + input.y * s) * 6 * dt; p.z += (input.y * c - input.x * s) * 6 * dt;
+  if (input.jump &amp;&amp; p.y &lt;= .9) { up = 6; beep(); }
+  input.jump = false; up -= 16 * dt; p.y = Math.max(.9, p.y + up * dt); if (p.y === .9) up = 0;
+  camera.position.set(p.x + s * 6 * Math.cos(input.pitch), p.y + 6 * Math.sin(input.pitch) + .5, p.z + c * 6 * Math.cos(input.pitch));
+  camera.lookAt(p.x, p.y + .6, p.z);
+  renderer.render(scene, camera);
+});
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;</pre>
+<h2>2. The screen</h2><ul><li><code>viewport-fit=cover</code> lets the picture go to the edges. <code>env(safe-area-inset-right)</code> then keeps the buttons away from the round corners and the camera.</li><li><code>100dvh</code> is the height you really see. With <code>100vh</code> the bottom of your game can hide behind the bar of Safari.</li><li><code>Math.min(devicePixelRatio, 1.5)</code> is the biggest help for the speed. An iPhone reports 3, and that means four times as many pixels as 1.5.</li><li>When the phone is held upright, the camera gets a wider view, so you still see enough to the sides.</li></ul>
+<h2>3. The fingers</h2><ul><li>Every finger has its own <code>pointerId</code>. The game remembers which finger walks and which one looks, so both work at the same time.</li><li>The stick starts where the thumb lands. Players do not have to look for it.</li><li><code>pointercancel</code> comes when a call or a system gesture takes the finger away. Without it, your figure keeps on running.</li><li><code>touch-action:none</code> stops scrolling and zooming on the game.</li></ul>
+<h2>4. The sound</h2><p>Safari keeps the sound off until the player does something. Dragging a finger does not count, but lifting it does. So the game listens to <code>touchend</code> and <code>click</code>, and starts the sound there. It tries again at every touch, because the sound also stops after a phone call.</p>
+<h2>5. Full screen</h2><p>Do not wait for a full screen button on the iPhone. Tell your players to tap <b>Share</b> and then <b>Add to Home Screen</b>. The three <code>app</code> lines at the top make the game open without the bars of Safari. Add <code>&lt;link rel="apple-touch-icon" href="icon.png"&gt;</code> with a picture of 180 x 180 for a nice icon.</p>
+<h2>If something is wrong</h2><ul><li><b>There is no sound.</b> Check that you make the sound context inside <code>touchend</code> or <code>click</code>. The switch for silent mode can also turn web sound off.</li><li><b>The picture stays empty.</b> Open the page from a website, not from the Files app.</li><li><b>It is slow.</b> Lower the 1.5 to 1, use textures of 1024 at most, and only one light with shadows.</li><li><b>The page reloads by itself.</b> The phone ran out of memory. Use fewer and smaller textures.</li></ul>
+<h2>How we tested it</h2><p>We ran this file in a browser that behaves like a phone, with several made fingers at once, wide and upright. That finds most mistakes, but it is not a real iPhone. Try your game on a real one before you show it to people.</p>
+<h2>See it in real games</h2><p>We use the same way in our own <a href="/iphone-games/">free games for the iPhone</a>. The <a href="/game-assets/">game packs</a> have sounds, models and music for your game.</p>
+<h2>More for your game</h2><p><a href="https://lanternrocket.itch.io/64-game-surfaces">Game Maker Tools</a>: the sky maker, texture maker and sound maker with big sizes, for use without internet, together with 64 finished surfaces. $3.99 for everything. See also our <a href="/game-assets/">other packs</a>.</p><p><a href="/guides/">All guides</a></p><p>These guides were written with the help of AI. The code was run in a browser before we put it here.</p><script>for(const p of document.querySelectorAll(".g pre")){const b=document.createElement("button");b.className="cp";b.textContent="Copy the file";b.onclick=async()=>{try{await navigator.clipboard.writeText(p.textContent);b.textContent="Copied"}catch(e){getSelection().selectAllChildren(p);b.textContent="Selected. Press Ctrl+C"}};p.before(b)}</script></div></main><footer>Free games made with the help of AI. <a href="/about.html">About</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/licenses/">Licenses</a> · <a href="/accessibility/">Accessibility</a></footer><script src="/ads.js"></script><script src="/tip.js?7"></script><script src="/world.js?8"></script></body></html>
