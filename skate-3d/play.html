@@ -32848,7 +32848,8 @@ const PK=(()=>{
    if(C.x*(nrm[a].x+nrm[d].x+nrm[e].x)+C.y*(nrm[a].y+nrm[d].y+nrm[e].y)+C.z*(nrm[a].z+nrm[d].z+nrm[e].z)<0){const t=d;d=e;e=t}b.i.push(a+o,d+o,e+o);out.push(pts[a].x,pts[a].y,pts[a].z,pts[d].x,pts[d].y,pts[d].z,pts[e].x,pts[e].y,pts[e].z)}
   if(kind){const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(out),3));Col.add(g,null,kind)}};
  // smooth sheet from rows of points. hint: V3 the front side looks to, or fn(p)->V3. wrap: rows are rings
- P.sheet=(mat,rows,{hint=new V3(0,1,0),wrap=false,uv=null,jt=null,col=null,kind=null}={})=>{const R=rows.length,N=rows[0].length,pts=[],nr=[],tr=[],U=[],J=[],a=new V3,b=new V3;let s=0;
+ // no dark metal strips along the edges: from far away they are thin black lines, and Sam sees those as a fault
+ P.sheet=(mat,rows,{hint=new V3(0,1,0),wrap=false,uv=null,jt=null,col=null,kind=null}={})=>{if(mat==='worn'){if(G.mapId!=='stunt')return;mat='conc'}const R=rows.length,N=rows[0].length,pts=[],nr=[],tr=[],U=[],J=[],a=new V3,b=new V3;let s=0;
   const at=(r,i)=>rows[clamp(r,0,R-1)][wrap?(i+N)%N:clamp(i,0,N-1)];
   for(let r=0;r<R;r++)for(let i=0;i<N;i++){const p=at(r,i);let r0=r-1,r1=r+1;while(r1<R-1&&at(r1,i).distanceToSquared(p)<1e-8)r1++;while(r0>0&&at(r0,i).distanceToSquared(p)<1e-8)r0--;
    a.subVectors(at(r1,i),at(r0,i));b.subVectors(at(r,i+1),at(r,i-1));const n=new V3().crossVectors(b,a);if(n.lengthSq()<1e-14)n.set(0,1e-6,0);n.normalize();const h=typeof hint=='function'?hint(p):hint;s+=n.dot(h);pts.push(p);nr.push(n)}
@@ -33317,9 +33318,8 @@ const PKscene=(()=>{const S={};
   return tex(c,{rep:false})};
  const tile=()=>{const[c,x]=cv(256,86),r=mkRnd(6);x.fillStyle='#e6e2d6';x.fillRect(0,0,256,86);for(let j=0;j<2;j++)for(let i=0;i<6;i++){const v=r(),X=i*42.6+2,Y=j*43+2;x.fillStyle=(i+j)%3?`rgb(${32+v*26|0},${92+v*34|0},${128+v*34|0})`:`rgb(${96+v*30|0},${164+v*24|0},${172+v*20|0})`;x.fillRect(X,Y,38.6,39);x.fillStyle='rgba(255,255,255,.16)';x.fillRect(X+3,Y+3,30,5)}return tex(c)};
  const ply=()=>{const n=G.mobile?512:1024,[c,x]=cv(n),r=mkRnd(3);x.fillStyle='#9c7d5f';x.fillRect(0,0,n,n);const a=noise(n,5,4,77);const d=x.getImageData(0,0,n,n);for(let y=0;y<n;y++)for(let X=0;X<n;X++){const i=y*n+X,g=Math.sin((y+a[i]*60)*.42)*.006,v=1+(a[i]-.5)*.32+g+(r()-.5)*.03;d.data[i*4]*=v;d.data[i*4+1]*=v;d.data[i*4+2]*=v}x.putImageData(d,0,0);
-  x.fillStyle='rgba(35,20,10,.8)';for(let i=0;i<4;i++){x.fillRect(0,i*n/4,n,n/700);const o=(i&1)*n*.3;x.fillRect((o+n*.08)%n,i*n/4,n/700,n/4);x.fillRect((o+n*.68)%n,i*n/4,n/700,n/4)}
-  for(let i=0;i<4;i++)for(let k=0;k<14;k++)for(const e of[.02,.23]){x.fillStyle='rgba(30,22,18,.75)';x.beginPath();x.arc((k+.5)*n/14,(i/4+e)*n,n/420,0,TAU);x.fill()}
-  for(let i=0;i<170;i++){x.strokeStyle='rgba(28,20,16,'+(.05+r()*.12)+')';x.lineWidth=n/1024*(1+r()*3);const X=r()*n,Y=r()*n;x.beginPath();x.moveTo(X,Y);x.bezierCurveTo(X+(r()-.5)*90,Y+n*.1,X+(r()-.5)*90,Y+n*.2,X+(r()-.5)*160,Y+n*.35);x.stroke()}return tex(c)};
+  // (no board seams, screws or scratches: Sam sees every thin drawn line as a fault)
+  return tex(c)};
  const grass=()=>{const n=G.mobile?512:1024,[c,x]=cv(n),r=mkRnd(4),a=noise(n,5,3,21),d=x.createImageData(n,n);for(let i=0;i<n*n;i++){const v=a[i];d.data[i*4]=70+v*58;d.data[i*4+1]=86+v*46;d.data[i*4+2]=34+v*18;d.data[i*4+3]=255}x.putImageData(d,0,0);x.lineCap='round';for(let i=0;i<(G.mobile?9000:26000);i++){const X=r()*n,Y=r()*n,l=n*(.006+r()*.014),A=-1.57+(r()-.5)*1.8,q=r();x.strokeStyle=q<.3?`rgba(40,58,20,.5)`:q<.8?`rgba(${120+r()*40|0},${135+r()*35|0},62,.5)`:`rgba(190,172,104,.45)`;x.lineWidth=n/1024*(1+r());x.beginPath();x.moveTo(X,Y);x.lineTo(X+Math.cos(A)*l,Y+Math.sin(A)*l);x.stroke()}return tex(c)};
  // ---- murals, own designs. three bands of one picture
  const mural=()=>{const W=G.mobile?1024:2048,H=W/2,[c,x]=cv(W,H),r=mkRnd(17);x.scale(W/1024,W/1024);
@@ -33367,8 +33367,9 @@ varying vec3 vW;float hh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.3
  float hz=L<.5?.06:L<1.5?.36:.70;hz=clamp(hz+.10*smoothstep(34.,-4.,vW.y),0.,1.);diffuseColor.rgb=diffuse*mix(gr,vec3(.58,.66,.76),hz);}`)};
    if(city){const bg=new T.BoxGeometry(1,1,1),bl=[];for(let i=0;i<46;i++){const a=-.55+(q()+q()-1)*.42,d=445+q()*50,h=15+q()*q()*66*Math.exp(-((a+.55)**2)*14);bl.push([PK.v(Math.cos(a)*d,h/2-2,Math.sin(a)*d),7+q()*8,q()*.5+a,h])}const mm=new T.InstancedMesh(bg,S.cityM=new T.MeshBasicMaterial({map:win(),color:0xb4b1b6,fog:false}),bl.length),o=new T.Object3D;bl.forEach(([p,s,y,h],i)=>{o.position.copy(p);o.scale.set(s,h,s*.8);o.rotation.y=y;o.updateMatrix();mm.setMatrixAt(i,o.matrix);mm.setColorAt(i,new T.Color().setHSL(.58+q()*.5,.08,.5+q()*.16))});sc.add(mm)}}
  };
- S.make=()=>{// even soft shadows, without the dot and stripe pattern of the built-in ones
-  if(G.mapId==='stunt'){const C=T.ShaderChunk,o=C.shadowmap_pars_fragment,i=o.indexOf('float phi = interleavedGradientNoise( gl_FragCoord.xy )'),j=o.indexOf('* 0.2;',i),n=G.mobile?9:16;if(i>0&&j>0)C.shadowmap_pars_fragment=o.slice(0,i)+`shadow=0.;for(int i=0;i<${n};i++)shadow+=texture(shadowMap,vec3(shadowCoord.xy+vogelDiskSample(i,${n},.4)*radius,shadowCoord.z));shadow*=${(1/n).toFixed(6)};`+o.slice(j+6)}
+ // even soft shadows on every map, without the dot and stripe pattern of the built-in ones
+ {const C=T.ShaderChunk,o=C.shadowmap_pars_fragment,i=o.indexOf('float phi = interleavedGradientNoise( gl_FragCoord.xy )'),j=o.indexOf('* 0.2;',i),n=G.mobile?9:16;if(i>0&&j>0)C.shadowmap_pars_fragment=o.slice(0,i)+`shadow=0.;for(int i=0;i<${n};i++)shadow+=texture(shadowMap,vec3(shadowCoord.xy+vogelDiskSample(i,${n},.4)*radius,shadowCoord.z));shadow*=${(1/n).toFixed(6)};`+o.slice(j+6)}
+ S.make=()=>{
  const sc=G.scene,R=PKbuild,m=G.mobile,vc={vertexColors:true};
   const[cT,cN]=concrete(),mac=macro(),zo=zones(),sh=shadeMap();S.macro=mac;
   const M=S.mats={conc:new T.MeshStandardMaterial({map:cT,normalMap:cN,normalScale:new T.Vector2(.55,.55),roughness:.8,...vc}),tile:new T.MeshStandardMaterial({map:tile(),roughness:.18,...vc}),ply:new T.MeshStandardMaterial({map:ply(),roughness:.55,...vc}),steel:new T.MeshStandardMaterial({color:0xc6c4c0,metalness:.92,roughness:.3,...vc}),worn:new T.MeshStandardMaterial({color:0x8d8078,metalness:.75,roughness:.42,...vc}),paintrail:new T.MeshStandardMaterial({color:0xd9562f,metalness:.25,roughness:.42,...vc}),paintblue:new T.MeshStandardMaterial({color:0x1f6170,metalness:.25,roughness:.42,...vc}),grass:new T.MeshStandardMaterial({map:grass(),roughness:1,...vc}),mural:new T.MeshStandardMaterial({map:mural(),roughness:.75,...vc}),bark:new T.MeshStandardMaterial({color:0x7a6552,map:cT,roughness:1,...vc}),dark:new T.MeshStandardMaterial({color:0x2c2a2a,roughness:.6,...vc}),glow:new T.MeshBasicMaterial({vertexColors:true,toneMapped:false})};
@@ -33850,7 +33851,7 @@ const PKmapScene=(()=>{const S={},Kt=PKscene.kit,{cv,tex,noise,normalOf}=Kt,f2=v
    ${ov?`c*=texture2D(uOv,vMapUv).rgb*${f2(1.16)};`:''}diffuseColor.rgb*=c;}
    diffuseColor.rgb*=1.+uF.w*(lowv-.5)*1.5;
    ${mac?`{vec4 mc=texture2D(uMac,vec2(vPw.x/uG.x+.5,.5-vPw.z/uG.y));diffuseColor.rgb*=mc.rgb*1.2;}`:''}
-   ${J?`{float hs=h22(floor(vJ));diffuseColor.rgb*=.965+.07*hs;jo=max(jl(vJ.x,uG.z),jl(vJ.y,uG.z));vec2 jf=abs(fract(vJ+.5)-.5);float jm=min(jf.x,jf.y);diffuseColor.rgb*=1.-.13*jo;diffuseColor.rgb*=1.-(.02+.05*lowv)*smoothstep(.05,.0,jm)*step(.0001,jm);}`:''}
+   
    ${gr?`{vec2 gx=dFdx(vMapUv),gy=dFdy(vMapUv),gu=vMapUv*.3333;if(gx.x*gy.y-gx.y*gy.x<0.)gu.x=-gu.x;vec4 q=texture2D(uGr,gu);vec2 u2=gu*.71+vec2(.31,.17);vec4 q2=texture2D(uGr,u2);float pick=smoothstep(.45,.55,fract(sin(dot(floor(gu),vec2(12.9,78.2)))*437.5));q=mix(q,q2,pick);float w=clamp(dot(diffuseColor.rgb,vec3(.33))*2.4,0.,1.2);float wr=smoothstep(.72,.5,vn(vPw.xz*1.9+vPw.y*2.7)*.6+vn(vPw.xz*7.+vPw.y*9.)*.4);float a=q.a*uG.w*mix(.45,1.,wr);diffuseColor.rgb=mix(diffuseColor.rgb,q.rgb*(.42+.5*w),a);nr.b=mix(nr.b,nr.b*.72,a);}`:''}
    ${rt?`{vec3 rr=texture2D(uRu,vMapUv*.9+vPw.y*.13).rgb;float m=smoothstep(.10,.45,rr.r-rr.b);rus=m*smoothstep((1.-uH.x),(1.12-uH.x),lowv+.12*m);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.085,.035)*(.5+rr.g),rus);}`:''}
    {float up=smoothstep(.2,.9,vNw.y),lo=1.-up;diffuseColor.rgb*=1.-.20*lo*smoothstep(.45,.8,vn(vec2((vPw.x+vPw.z)*2.1,vPw.y*.22)));}
@@ -37040,14 +37041,17 @@ const mat=(f,u,o)=>new T.ShaderMaterial(Object.assign({uniforms:u,vertexShader:V
 const target=(w,h,t=T.HalfFloatType,o={})=>new T.WebGLRenderTarget(Math.max(1,w|0),Math.max(1,h|0),Object.assign({type:t,depthBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false},o));
 function make(){fs=new T.Scene;fc=new T.OrthographicCamera(-1,1,1,-1,0,1);mesh=new T.Mesh(new T.PlaneGeometry(2,2));mesh.frustumCulled=false;fs.add(mesh);const n=G.mobile?6:12;
  // how much open sky a place sees, from the depth of the picture alone
- mAO=mat(TX+`uniform sampler2D tD;uniform vec2 px;uniform mat4 iP;uniform vec2 pr;uniform float sc;
- vec3 P(vec2 u){float d=texture2D(tD,u).r;vec4 c=iP*vec4(u*2.-1.,d*2.-1.,1.);return c.xyz/c.w;}
- void main(){float d0=texture2D(tD,v).r;if(d0>.99999){gl_FragColor=vec4(1.);return;}vec3 p=P(v);float far=smoothstep(70.,38.,-p.z);if(far<=0.){gl_FragColor=vec4(1.);return;}
- vec3 a=P(v+vec2(px.x,0.))-p,b=p-P(v-vec2(px.x,0.)),c=P(v+vec2(0.,px.y))-p,e=p-P(v-vec2(0.,px.y));vec3 dx=abs(a.z)<abs(b.z)?a:b,dy=abs(c.z)<abs(e.z)?c:e;vec3 N=normalize(cross(dx,dy));
- float ph=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=0.;
- for(int i=0;i<${n};i++){float t=(float(i)+ph)/${n}.,an=float(i)*2.3999632+ph*6.2831853;float R=mix(.05,.75,t*t);vec2 o=vec2(cos(an),sin(an))*R*pr*sc/max(.35,-p.z);vec2 u=v+clamp(o,-.18,.18);vec3 w=P(u)-p;float l=length(w),k=max(0.,dot(w/(l+1e-4),N)-.06-.0016*-p.z);s+=k*smoothstep(R*2.4+.08,R*.9,l);}s*=mix(.35,1.,smoothstep(.6,1.9,-p.z));
+ // (read between two dots, the depth and its place do not belong together, and a flat floor gets stripes at some picture sizes)
+ mAO=mat(TX+`uniform highp sampler2D tD;uniform vec2 px;uniform mat4 iP;uniform vec2 pr;uniform float sc;
+ vec3 P(ivec2 t){ivec2 s=textureSize(tD,0);t=clamp(t,ivec2(0),s-1);float d=texelFetch(tD,t,0).r;vec2 u=(vec2(t)+.5)/vec2(s);vec4 c=iP*vec4(u*2.-1.,d*2.-1.,1.);return c.xyz/c.w;}
+ void main(){vec2 S=vec2(textureSize(tD,0));ivec2 t0=ivec2(floor(v*S-.25));float d0=texelFetch(tD,t0,0).r;if(d0>.99999){gl_FragColor=vec4(1.);return;}vec3 p=P(t0);float far=smoothstep(70.,38.,-p.z);if(far<=0.){gl_FragColor=vec4(1.);return;}
+ vec3 a=P(t0+ivec2(1,0))-p,b=p-P(t0-ivec2(1,0)),c=P(t0+ivec2(0,1))-p,e=p-P(t0-ivec2(0,1));ivec2 E=ivec2(S)-1;vec3 dx=t0.x<1||(t0.x<E.x&&abs(a.z)<abs(b.z))?a:b,dy=t0.y<1||(t0.y<E.y&&abs(c.z)<abs(e.z))?c:e;vec3 N=cross(dx,dy);float nl=length(N);if(!(nl>0.)){gl_FragColor=vec4(1.);return;}N/=nl;
+ // a curved ramp is made of many flat strips: the small bend between two strips (.17) is no corner and gets no shade
+ // sixteen different turns in a square of four by four: the soft pass after this takes the square away to nothing
+ ivec2 g=ivec2(gl_FragCoord.xy)&3;int q=g.x^g.y;float ph=(float(((q&1)<<3)|((g.y&1)<<2)|(q&2)|((g.y&2)>>1))+.5)/16.,s=0.;
+ for(int i=0;i<${n};i++){float t=(float(i)+ph)/${n}.,an=float(i)*2.3999632+ph*6.2831853;float R=mix(.05,.75,t*t);vec2 o=vec2(cos(an),sin(an))*R*pr*sc/max(.35,-p.z);ivec2 tt=ivec2(floor((vec2(t0)+.5)+clamp(o,-.18,.18)*S));if(tt==t0||any(lessThan(tt,ivec2(0)))||any(greaterThan(tt,E)))continue;vec3 w=P(tt)-p;float l=length(w),k=max(0.,dot(w/(l+1e-4),N)-.17-.0016*-p.z)*1.15;s+=k*smoothstep(R*2.4+.08,R*.9,l);}s*=mix(.35,1.,smoothstep(.6,1.9,-p.z));
  s=s/${n}.;gl_FragColor=vec4(vec3(mix(1.,clamp(1.-s*2.5,0.,1.),far)),1.);}`,{tD:{value:null},px:{value:new T.Vector2},iP:{value:new T.Matrix4},pr:{value:new T.Vector2},sc:{value:1}});
- mBlur=mat(TX+`uniform sampler2D tA,tD;uniform vec2 px;uniform vec2 nf;float z(vec2 u){float d=texture2D(tD,u).r;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}
+ mBlur=mat(TX+`uniform sampler2D tA;uniform highp sampler2D tD;uniform vec2 px;uniform vec2 nf;float z(vec2 u){ivec2 s=textureSize(tD,0);float d=texelFetch(tD,clamp(ivec2(floor(u*vec2(s)-.25)),ivec2(0),s-1),0).r;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}
  void main(){float z0=z(v),s=0.,w=0.;for(int i=-2;i<2;i++)for(int j=-2;j<2;j++){vec2 u=v+(vec2(float(i),float(j))+.5)*px;float k=max(.0005,1.-abs(z(u)-z0)/(.05+z0*.03));s+=texture2D(tA,u).r*k;w+=k;}gl_FragColor=vec4(vec3(s/w),1.);}`,{tA:{value:null},tD:{value:null},px:{value:new T.Vector2},nf:{value:new T.Vector2}});
  mDown=mat(TX+`uniform sampler2D t;uniform vec2 px;uniform float first;vec3 g(vec2 o){vec3 c=min(texture2D(t,v+o*px).rgb,vec3(14.));return first>.5?c*smoothstep(1.05,2.6,max(c.r,max(c.g,c.b))):c;}void main(){gl_FragColor=vec4((g(vec2(0.))*2.+g(vec2(1.,1.))+g(vec2(-1.,1.))+g(vec2(1.,-1.))+g(vec2(-1.,-1.)))/6.,1.);}`,{t:{value:null},px:{value:new T.Vector2},first:{value:0}});
  mUp=mat(TX+`uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)c+=texture2D(t,v+vec2(float(i),float(j))*px).rgb*(i==0?2.:1.)*(j==0?2.:1.);gl_FragColor=vec4(c/16.,1.);}`,{t:{value:null},px:{value:new T.Vector2}},{blending:T.AdditiveBlending,transparent:true});
@@ -37056,7 +37060,7 @@ function make(){fs=new T.Scene;fc=new T.OrthographicCamera(-1,1,1,-1,0,1);mesh=n
  for(int i=0;i<18;i++){float t=(float(i)+ph)/18.;t*=t;vec3 q=(gvM*vec4(o+d*t*L,1.)).xyz;float k=(t+.06)*(any(lessThan(q.xy,vec2(0.)))||any(greaterThan(q.xy,vec2(1.)))?0.:1.);s+=k*textureLod(gvS,q,0.);w+=t+.06;}
  float m=max(dot(d,gvSun),0.),g=.10+.55*pow(m,4.)+1.1*pow(m,18.);gl_FragColor=vec4(vec3(s/w*(1.-exp(-L*.02))*g),1.);}`,{tD:{value:null},iP:{value:new T.Matrix4},cW:{value:new T.Matrix4},gvS:{value:null},gvM:{value:null},gvSun:{value:null}});
  // the beams are drawn with a fine grain; two soft passes take every trace of it away, without crossing the edge of a thing
- mRB=mat(TX+`uniform sampler2D tA,tD;uniform vec2 px,nf;float z(vec2 u){float d=texture2D(tD,u).r;return min(70.,nf.x*nf.y/(nf.y-d*(nf.y-nf.x)));}
+ mRB=mat(TX+`uniform sampler2D tA;uniform highp sampler2D tD;uniform vec2 px,nf;float z(vec2 u){ivec2 s=textureSize(tD,0);float d=texelFetch(tD,clamp(ivec2(floor(u*vec2(s)-.25)),ivec2(0),s-1),0).r;return min(70.,nf.x*nf.y/(nf.y-d*(nf.y-nf.x)));}
  void main(){float z0=z(v),s=0.,w=0.;for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){vec2 o=vec2(float(i),float(j));vec2 u=v+o*px;float k=exp(-dot(o,o)*.22)*max(.002,1.-abs(z(u)-z0)/(1.+z0*.12));s+=texture2D(tA,u).r*k;w+=k;}gl_FragColor=vec4(vec3(s/w),1.);}`,{tA:{value:null},tD:{value:null},px:{value:new T.Vector2},nf:{value:new T.Vector2}});
  mOut=mat(TX+`uniform sampler2D tR;uniform vec3 rc;uniform sampler2D tC,tA,tB;uniform float ex,ao,bl,gr,tm;uniform vec2 rs;
  vec3 rrt(vec3 x){vec3 a=x*(x+.0245786)-.000090537,b=x*(.983729*x+.4329510)+.238081;return a/b;}
@@ -37078,15 +37082,15 @@ G.target=()=>{if(!P.on||P.bad||G.quality<1)return null;if(!mAO)make();G.ren.getD
 G.draw=()=>{const R=G.ren;if(typeof GV!='undefined')GV.u.gvT.value=(GV.u.gvT.value+5.588238)%357.6;if(!P.on||P.bad||G.quality<1){R.setRenderTarget(null);R.render(G.scene,G.cam);return}
  try{if(!mAO)make();R.getDrawingBufferSize(sz);size(sz.x,sz.y);const ac=R.autoClear,sh=R.shadowMap.autoUpdate,cam=G.cam;
   R.setRenderTarget(rt);R.render(G.scene,cam);P.calls=R.info.render.calls;P.tris=R.info.render.triangles;
-  mAO.uniforms.tD.value=mBlur.uniforms.tD.value=rt.depthTexture;mAO.uniforms.px.value.set(1/W,1/H);mAO.uniforms.iP.value.copy(cam.projectionMatrixInverse);mAO.uniforms.pr.value.set(cam.projectionMatrix.elements[0]*.5,cam.projectionMatrix.elements[5]*.5);pass(mAO,A);
-  mBlur.uniforms.tA.value=A.texture;mBlur.uniforms.px.value.set(1/A.width,1/A.height);mBlur.uniforms.nf.value.set(cam.near,cam.far);pass(mBlur,B);
-  const ry=D&&typeof GV!='undefined'&&GV.on&&GV.u.gvS.value&&P.rays!==0;if(ry){const u=mRay.uniforms,g=GV.u;u.tD.value=rt.depthTexture;u.iP.value.copy(cam.projectionMatrixInverse);u.cW.value.copy(cam.matrixWorld);u.gvS.value=g.gvS.value;u.gvM.value=g.gvM.value;u.gvSun.value=g.gvSun.value;pass(mRay,D);const b=mRB.uniforms;b.tD.value=rt.depthTexture;b.nf.value.set(cam.near,cam.far);for(const[f,t,k]of[[D,D2,1],[D2,D,2]]){b.tA.value=f.texture;b.px.value.set(k/D.width,k/D.height);pass(mRB,t)}mOut.uniforms.tR.value=D.texture;mOut.uniforms.rc.value.copy(g.gvGl.value).multiplyScalar(P.rayK||.5)}else mOut.uniforms.rc.value.set(0,0,0);
-  let src=rt;L.forEach((t,i)=>{mDown.uniforms.t.value=src.texture;mDown.uniforms.px.value.set(1/src.width,1/src.height);mDown.uniforms.first.value=i?0:1;pass(mDown,t);src=t});
-  R.autoClear=false;for(let i=L.length-1;i>0;i--){mUp.uniforms.t.value=L[i].texture;mUp.uniforms.px.value.set(1/L[i].width,1/L[i].height);pass(mUp,L[i-1])}R.autoClear=ac;
-  const u=mOut.uniforms;u.tC.value=rt.texture;u.tA.value=B.texture;u.tB.value=L[0].texture;u.ex.value=R.toneMappingExposure;u.ao.value=P.ao;u.bl.value=.16*P.bloom;u.gr.value=P.grade;u.tm.value=(u.tm.value+7.13)%97;u.rs.value.set(W,H);pass(mOut,null);R.info.render.calls=P.calls;R.info.render.triangles=P.tris;
+  if(!P.lite){mAO.uniforms.tD.value=mBlur.uniforms.tD.value=rt.depthTexture;mAO.uniforms.px.value.set(1/W,1/H);mAO.uniforms.iP.value.copy(cam.projectionMatrixInverse);mAO.uniforms.pr.value.set(cam.projectionMatrix.elements[0]*.5,cam.projectionMatrix.elements[5]*.5);pass(mAO,A);
+  mBlur.uniforms.tA.value=A.texture;mBlur.uniforms.px.value.set(1/A.width,1/A.height);mBlur.uniforms.nf.value.set(cam.near,cam.far);pass(mBlur,B);}
+  const ry=!P.lite&&D&&typeof GV!='undefined'&&GV.on&&GV.u.gvS.value&&P.rays!==0;if(ry){const u=mRay.uniforms,g=GV.u;u.tD.value=rt.depthTexture;u.iP.value.copy(cam.projectionMatrixInverse);u.cW.value.copy(cam.matrixWorld);u.gvS.value=g.gvS.value;u.gvM.value=g.gvM.value;u.gvSun.value=g.gvSun.value;pass(mRay,D);const b=mRB.uniforms;b.tD.value=rt.depthTexture;b.nf.value.set(cam.near,cam.far);for(const[f,t,k]of[[D,D2,1],[D2,D,2]]){b.tA.value=f.texture;b.px.value.set(k/D.width,k/D.height);pass(mRB,t)}mOut.uniforms.tR.value=D.texture;mOut.uniforms.rc.value.copy(g.gvGl.value).multiplyScalar(P.rayK||.5)}else mOut.uniforms.rc.value.set(0,0,0);
+  let src=rt;if(!P.lite){L.forEach((t,i)=>{mDown.uniforms.t.value=src.texture;mDown.uniforms.px.value.set(1/src.width,1/src.height);mDown.uniforms.first.value=i?0:1;pass(mDown,t);src=t});
+  R.autoClear=false;for(let i=L.length-1;i>0;i--){mUp.uniforms.t.value=L[i].texture;mUp.uniforms.px.value.set(1/L[i].width,1/L[i].height);pass(mUp,L[i-1])}R.autoClear=ac;}
+  const u=mOut.uniforms;u.tC.value=rt.texture;u.tA.value=B.texture;u.tB.value=L[0].texture;u.ex.value=R.toneMappingExposure;u.ao.value=P.lite?0:P.ao;u.bl.value=P.lite?0:.16*P.bloom;u.gr.value=P.grade;u.tm.value=(u.tm.value+7.13)%97;u.rs.value.set(W,H);pass(mOut,null);R.info.render.calls=P.calls;R.info.render.triangles=P.tris;
   if(!P.seen){P.seen=1;if(R.getContext().getError()){P.bad=true;drop();R.setRenderTarget(null);R.render(G.scene,G.cam)}}
  }catch(e){P.bad=true;drop();R.setRenderTarget(null);R.render(G.scene,G.cam);G.err&&G.err('camera picture',e)}};
-P.free=drop;
+P.free=drop;P.dbg=()=>({A,B,rt,L});
 }
 
 /* ONLINE LOOK */G.LOOKS&&(G.LOOKS.ozzo={id:"ozzo",jake:true,name:"Bammy Margarita",seed:41,skin:0xcf997d,eyeC:0x5b3d22,hairC:0x7a5230,hat:"cap",hatC:0x2f8f7d,hair:{kind:"buzz"},face:{w:.95,jaw:.92,chin:.92,nose:.94,noseL:.95,lip:1.12,eye:1.06,cheek:1.1},browT:.85,build:.94,top:"tee",topC:0xe08a2c,trim:0xf4ead2,pants:"shorts",pantsC:0x7d8a6a,thread:"#c8c9a6",fade:0,shoeC:0x2f6f8f,shoeC2:0xf4ead2,soleC:0xf5f2ea,laceC:0xf5b62e,sockC:0xf4ead2,board:{kind:"waves",seed:33,cols:[0x2f8f7d,0xf5b62e,0xe2694f,0xf4ead2,0x1c2a30],wheel:0xf5b62e,wheel2:0x2f8f7d}});
@@ -37106,8 +37110,8 @@ function size(){if(G.gone)return;VW=innerWidth;VH=innerHeight;if(!VW||!VH)return
 let fA=0,fN=0,fps=60,good=0,badAt=9,settle=0,goal=16.7,s0=1,m0=0,downs=0;
 // a phone that saves power draws 30 a second whatever we do: when smaller pictures do not help, the sharp one comes back and that pace is accepted
 function adapt(ms){if(ms>250)return;fA+=ms;fN++;if(fA<900)return;const a=fA/fN;fps=1000/a;fA=fN=0;if(settle>0){settle--;return}
- // a phone that still cannot keep up gives the film camera away first
- if(G.mobile&&G.post&&G.post.on&&a>24&&(downs>=2||scale<=.56)){G.post.on=false;G.post.free();scale=s0;downs=0;good=0;badAt=9;settle=2;size();return}
+ // a phone that still cannot keep up gives the soft shade and the glow away first; colours and everything else stay the same, and no shader has to be made again
+ if(G.mobile&&G.post&&G.post.on&&!G.post.lite&&a>24&&(downs>=2||scale<=.56)){G.post.lite=true;scale=s0;downs=0;good=0;badAt=9;settle=2;size();return}
  if(downs>=2&&a>m0*.92){scale=s0;goal=a;downs=0;good=0;badAt=9;settle=2;size();return}
  if(a>goal*1.14&&scale>.56){if(!downs){s0=scale;m0=a}downs++;badAt=scale;scale=Math.max(.55,scale*(a>goal*1.6?.8:.9));good=0;settle=1;size()}
  else{if(a<=goal*1.14)downs=0;if(goal>17&&a<goal*.8)goal=Math.max(16.7,a);if(a<goal*1.05&&scale<1){if(++good>9&&scale*1.08<badAt){good=0;settle=1;scale=Math.min(1,scale*1.08);size()}}else good=0}}
