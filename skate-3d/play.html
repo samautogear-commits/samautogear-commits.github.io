@@ -36623,10 +36623,13 @@ G.Snd=(()=>{
  for(const n in ev)for(const N of[n,'npc:'+n])G.on(N,e=>{if(on&&C.state==='running')try{ev[n](e)}catch(x){G.err&&G.err('sound '+n,x)}});
  const wake=()=>{init();if(C&&C.state!=='running'&&!document.hidden){const p=C.resume();p&&p.catch&&p.catch(()=>{})}};
  let jgo=0;try{jgo=sessionStorage.getItem('jdGo')}catch(e){}
- if(jgo)setTimeout(()=>{if(G.state!=='load')wake();else{const k=setInterval(()=>{if(G.state!=='load'){clearInterval(k);wake()}},60)}},0);
+ // after a map change the page is new, and a phone keeps a new page silent until a clean tap (the skating touches do not count).
+ // so: try the sound by itself first; if the phone says no, the loading screen ends with one big button, and that tap starts the song where it was
+ const unlock=()=>new Promise(ok=>{const A=window.AudioContext||window.webkitAudioContext;if(!A||S.sound<=0&&S.music<=0)return ok(0);let t=null,n=0;if(!C)try{t=new A()}catch(e){return ok(0)}const x=C||t,shut=()=>{if(t)try{const p=t.close();p&&p.catch&&p.catch(()=>{})}catch(e){}};try{const p=x.resume();p&&p.catch&&p.catch(()=>{})}catch(e){}
+  const iv=setInterval(()=>{if(x.state==='running'){clearInterval(iv);shut();wake();return ok(1)}if(++n<9)return;clearInterval(iv);shut();const L=document.getElementById('load'),l=document.getElementById('lt'),b=document.createElement('button');if(!L)return ok(0);b.className='tape y';b.id='tapgo';b.textContent='Tap to skate';b.style.cssText='font-size:1.7em;padding:.5em 1.3em;cursor:pointer';if(l)l.replaceWith(b);else L.append(b);L.style.cursor='pointer';try{b.focus({preventScroll:true})}catch(e){}L.addEventListener('click',()=>{wake();ok(2)},{once:true})},50)});
  G.songPos=()=>cur?[cur.i,(C.currentTime-cur.at)%cur.J]:null;
- if(!QS.has('sync')){for(const n of['touchend','click','keydown'])addEventListener(n,wake,true);document.addEventListener('visibilitychange',()=>{if(C&&!G.leaving)document.hidden?C.suspend():C.resume().catch(()=>{})})}
- return{prep,S,NAMES,ev,frame,wake,voice,cheer,get ctx(){return C},compose,
+ if(!QS.has('sync')){for(const n of['touchend','pointerup','click','keydown'])addEventListener(n,wake,true);document.addEventListener('visibilitychange',()=>{if(C&&!G.leaving)document.hidden?C.suspend():C.resume().catch(()=>{})})}
+ return{prep,unlock,S,NAMES,ev,frame,wake,voice,cheer,get ctx(){return C},compose,
   set(k,v){S[k]=v;if(!on)return;if(k==='sound')fx.gain.setTargetAtTime(v,now(),.05);if(k==='music'){if(v>0&&!cur){clearTimeout(muT);muT=setTimeout(setMusic,250)}else mus.gain.setTargetAtTime(v*.62,now(),.05)}if(k==='track')setMusic()},
   ui(){if(on&&C.state==='running')deck(now(),.25,1.25)},hush(b){if(on){for(const g of[roll.lo,roll.mid,roll.hi,roll.wd,roll.mt,gr.m,gr.l,sl])g.gain.setTargetAtTime(0,now(),.03);mus.gain.setTargetAtTime(S.music*(b?.3:.62),now(),.15)}}}
 })();
@@ -37162,6 +37165,7 @@ async function start(){document.body.classList.toggle('t',G.In.last==='touch');G
  await step('Sunshine',()=>{sim(1/60);G.Cam.title(.01);G.scene.updateMatrixWorld();shadowFollow(me.state.pos);if(SYNC)return;return Promise.race([early.then(warm),new Promise(r=>setTimeout(r,30000))])},88);
  await step('Ready',()=>{// draw once with everything in view, so nothing has to be loaded while skating
   const L=[];G.scene.traverse(o=>{if(o.frustumCulled&&o.isMesh){L.push(o);o.frustumCulled=false}});G.draw();for(const o of L)o.frustumCulled=true;G.Snd.prep()},97);
+ {let j=0;try{j=sessionStorage.getItem('jdGo')}catch(e){}if(j&&!SYNC&&!BOT)await G.Snd.unlock()}
  G.go('title');G.UI.open('title');if(SYNC){$('#load').remove();return}prev=performance.now();running=true;requestAnimationFrame(loop);if(window.LATER)setTimeout(()=>window.LATER('tunes').then(()=>window.LATER('voices')),400);$('#load').style.cssText="opacity:0;pointer-events:none";setTimeout(()=>$('#load').remove(),650);let jd=0;try{jd=sessionStorage.getItem('jdGo');sessionStorage.removeItem('jdGo')}catch(e){}if(BOT||jd||QS.has('go')){G.UI.act('play');if(jd&&PKmap.def)G.UI.pop(PKmap.def.name,PKmap.def.where,'#ffce73')}}
 // ---- robot player: presses the real keys
 const bk=new Set,key=(c,on)=>{if(on===bk.has(c))return;on?bk.add(c):bk.delete(c);dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code:c,key:c,bubbles:true,cancelable:true}))},tap=c=>{key(c,true);later.push([.09,()=>key(c,false)])};let later=[],bT=0,bi=0,bNext=2,bJ=0,bGoal=0,bStuck=0,bLog={modes:{},tricks:{},ev:{},spots:{},maxV:0,maxAir:0,nan:0,under:0};
